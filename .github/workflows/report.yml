@@ -1,0 +1,45 @@
+name: manager-daily-report
+# Agent 7: every 24 hours the manager reads results + YouTube stats, writes the owner report,
+# updates the team's learnings, and opens a GitHub issue (GitHub emails it to the owner).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 16 * * *'   # 21:53 IST, after the last video of the day
+permissions:
+  contents: write
+  issues: write
+env:
+  YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+  YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+  YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+  CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  WORK: /home/runner/w
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install -g @anthropic-ai/claude-code opencode-ai@1.19.6 && mkdir -p $WORK
+      - name: Collect channel and video stats
+        run: python3 scripts/stats.py $WORK/stats.json
+      - name: Agent 7 - Manager writes the report and updates learnings
+        run: |
+          AGENT_TIMEOUT=600 bash scripts/agent.sh agents/7-manager.md
+          test -s $WORK/report.md || echo "The manager agent could not write a report today. Check the run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > $WORK/report.md
+      - name: Deliver report to the owner
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          D=$(date -u +%F); mkdir -p reports && cp $WORK/report.md reports/$D.md
+          gh issue create --title "Daily YouTube team report - $D" --body-file $WORK/report.md --assignee "${{ github.repository_owner }}" \
+            || gh issue create --title "Daily YouTube team report - $D" --body-file $WORK/report.md
+          # close older report issues so only today's stays open
+          gh issue list --state open --search "Daily YouTube team report in:title" --json number,title --jq ".[] | select(.title != \"Daily YouTube team report - $D\") | .number" | xargs -r -n1 gh issue close
+          git config user.name 'ai-youtube-team[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add reports/ channel.md state/ && git commit -qm "manager report $D [skip ci]" || true
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

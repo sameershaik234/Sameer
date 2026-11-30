@@ -1,0 +1,143 @@
+name: ai-youtube-team
+# 7-agent team, one Short per run, three runs a day.
+# 1 Research -> 2 Script -> 4 Voice -> 3 Animation/FX -> 4 Music -> 5 QA (one auto-fix) -> 6 Upload. Agent 7 is report.yml.
+on:
+  workflow_dispatch:
+  schedule:
+    # 09:17, 14:47, 20:17 IST. Off-the-hour minutes: GitHub drops scheduled runs under load at :00.
+    - cron: '47 3 * * *'
+    - cron: '17 9 * * *'
+    - cron: '47 14 * * *'
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: ai-youtube-team
+  cancel-in-progress: false
+env:
+  YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+  YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+  YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+  CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  WORK: /home/runner/w
+  PROJ: /home/runner/w/proj
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+jobs:
+  make-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/huggingface
+            ~/.cache/yt-video
+            /home/runner/w/models
+          key: team-deps-v1
+      - name: Install tools (Claude Code, ffmpeg, TTS, yt-video animation skill)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-color-emoji
+          npm install -g @anthropic-ai/claude-code opencode-ai@1.19.6
+          pip install -q kokoro-onnx==0.6.1 soundfile==0.14.0 faster-whisper==1.2.1 av==17.1.0 numpy
+          mkdir -p $WORK/models $PROJ/public $WORK/qa
+          cd $WORK/models
+          [ -s kokoro.onnx ] || curl -fsSL -o kokoro.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          [ -s voices.bin ] || curl -fsSL -o voices.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          git clone -q --depth 1 https://github.com/Shyamnath-Sankar/video-generation-skill /tmp/vgs
+          mkdir -p $PROJ/.claude/skills $PROJ/.opencode
+          cp -r /tmp/vgs/yt-video $PROJ/.claude/skills/yt-video
+          ln -s ../.claude/skills $PROJ/.opencode/skills
+          cd $PROJ && bash .claude/skills/yt-video/scripts/setup.sh && python3 .claude/skills/yt-video/scripts/short.py doctor
+
+      - name: Agent 1 - Research trending stories
+        run: |
+          python3 scripts/fetch_trends.py $WORK/trends.json
+          cd $WORK && AGENT_TIMEOUT=600 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/1-research.md
+          python3 -c "import json;t=json.load(open('$WORK/topic.json'));assert t['topic'];print('TOPIC:',t['topic'],'|',t.get('angle'))"
+
+      - name: Agent 2 - Script writer
+        working-directory: /home/runner/w/proj
+        run: |
+          check() { python3 -c "
+          import json,sys
+          w=len(open('script.txt',encoding='utf-8').read().split()); m=json.load(open('metadata.json',encoding='utf-8'))
+          assert 60<=w<=115, f'word count {w}'; assert m.get('title') and len(m['title'])<=100 and m.get('description')
+          print('script OK', w, 'words |', m['title'])"; }
+          AGENT_TIMEOUT=600 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md
+          check || { AGENT_TIMEOUT=420 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md "Your previous files failed validation. Fix script.txt (75-95 words) and metadata.json (valid JSON with title <=90 chars and description)."; check; }
+
+      - name: Agent 4 - Voice (narration + word timing)
+        run: python3 scripts/voice.py $PROJ $(python3 -c "import json;print(json.load(open('$WORK/topic.json')).get('language','en'))")
+
+      - name: Agent 3 - Animation, 3D-style motion graphics and effects
+        working-directory: /home/runner/w/proj
+        run: |
+          STYLES="3b1b-math flat-science vox-doc bytebytego-diagram kodekloud-devops"
+          N=$(( $(wc -l < $GITHUB_WORKSPACE/state/videos.csv 2>/dev/null || echo 0) % 5 + 1 ))
+          STYLE=$(echo $STYLES | cut -d' ' -f$N); echo "STYLE=$STYLE" >> $GITHUB_ENV; echo "style: $STYLE"
+          sed -e "s/STYLE_NAME/$STYLE/g" -e "s/QA_FEEDBACK//" $GITHUB_WORKSPACE/agents/3-visuals.md > $WORK/visuals.md
+          AGENT_TIMEOUT=1500 bash $GITHUB_WORKSPACE/scripts/agent.sh $WORK/visuals.md || true
+          test -f videos/daily/script.json && test -f videos/daily/timeline.json
+          timeout 1800 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final
+
+      - name: Agent 4 - Music bed (original, synthesised) mixed under the voice
+        run: python3 scripts/music.py $PROJ/videos/daily/out/final.mp4 $WORK/final.mp4 ${{ github.run_id }}
+
+      - name: Agent 5 - Quality check (one automatic fix round)
+        id: qa
+        working-directory: /home/runner/w/proj
+        run: |
+          review() {
+            rm -f $WORK/qa/*; (cd $GITHUB_WORKSPACE && python3 scripts/qa_check.py $WORK/final.mp4 $PROJ $WORK/qa)
+            (cd $GITHUB_WORKSPACE && AGENT_TIMEOUT=600 bash scripts/agent.sh agents/5-qa.md)
+            python3 -c "import json;a=json.load(open('$WORK/qa/auto.json'));r=json.load(open('$WORK/qa/review.json'));print('QA',r.get('score'),r.get('summary'));exit(0 if a['ok'] and r.get('pass') and float(r.get('score',0))>=7 else 1)"
+          }
+          if review; then echo "pass=true" >> $GITHUB_OUTPUT; exit 0; fi
+          FIX=$(python3 -c "import json;r=json.load(open('$WORK/qa/review.json'));print(r.get('fix_for_visuals') or '; '.join(r.get('issues',[])))" 2>/dev/null || echo "auto checks failed; see $WORK/qa/auto.json")
+          echo "QA rejected; visuals agent fixing: $FIX"
+          sed -e "s/STYLE_NAME/$STYLE/g" $GITHUB_WORKSPACE/agents/3-visuals.md > $WORK/visuals.md
+          python3 - "$FIX" <<'PY'
+          import os,sys; p=os.environ['WORK']+'/visuals.md'; s=open(p).read()
+          open(p,'w').write(s.replace('QA_FEEDBACK','The project videos/daily already exists. Do not re-init. The QA agent REJECTED the last render. Fix exactly these problems, then re-check:\n'+sys.argv[1]))
+          PY
+          AGENT_TIMEOUT=1200 bash $GITHUB_WORKSPACE/scripts/agent.sh $WORK/visuals.md || true
+          timeout 1800 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final
+          python3 $GITHUB_WORKSPACE/scripts/music.py videos/daily/out/final.mp4 $WORK/final.mp4 ${{ github.run_id }}
+          if review; then echo "pass=true" >> $GITHUB_OUTPUT; else echo "pass=false" >> $GITHUB_OUTPUT; fi
+
+      - name: Agent 6 - Upload to YouTube
+        if: steps.qa.outputs.pass == 'true' && vars.UPLOAD_ENABLED != 'false'
+        run: |
+          python3 scripts/upload_youtube.py --file $WORK/final.mp4 --metadata $PROJ/metadata.json \
+            --privacy "${{ vars.PRIVACY || 'public' }}" \
+            --language $(python3 -c "import json;print(json.load(open('$WORK/topic.json')).get('language','en'))")
+
+      - name: Save run to team memory
+        if: always()
+        run: |
+          [ -f $WORK/topic.json ] || export FAIL_REASON="stopped before a topic was chosen (see run log)"
+          [ -f $WORK/topic.json ] && [ ! -f $WORK/final.mp4 ] && export FAIL_REASON="render failed (see run log)"
+          python3 scripts/record_run.py
+          git config user.name 'ai-youtube-team[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add state/ && git commit -qm "team run: $(tail -1 state/videos.csv | cut -c1-60) [skip ci]" || true
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: short-${{ github.run_id }}
+          path: |
+            /home/runner/w/final.mp4
+            /home/runner/w/topic.json
+            /home/runner/w/qa
+            /home/runner/w/proj/script.txt
+            /home/runner/w/proj/metadata.json
+          retention-days: 7
