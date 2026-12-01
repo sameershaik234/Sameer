@@ -11,4 +11,11 @@ The research and script agents follow this file. The owner may edit anything abo
 - Never: medical, financial or legal advice; tragedies used for views; claims about private people; politics-baiting.
 
 ## Learnings
-- (none yet — the manager adds these after the first reports)
+- No video has been published yet, so there is no view/engagement data; use QA scores as the only quality signal until uploads work.
+- The hook that passed QA (8/10) was a concrete, visual size comparison: "the DART crater is almost as wide as Dimorphos itself". Prioritise this style.
+- Research must finish choosing a topic before generation starts; one run stopped with no topic and wasted a slot.
+- Script agents: avoid number-words in burned-in captions ("eighty-eight" came out as "airy eight"); prefer digits or simpler phrasing.
+- Check caption words against public/words.json before rendering; garbled text on the key evidence line failed QA.
+- Keep closing callback headlines off the main visual; "ICE THAT NEVER MELTS" faded over the ice slab and failed QA.
+- Keep title and on-screen claims exact to the source; no hype words.
+- YouTube upload is blocked by missing secrets; the team cannot fix this, only the owner can.
