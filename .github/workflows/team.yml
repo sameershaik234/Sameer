@@ -68,10 +68,11 @@ jobs:
           check() { python3 -c "
           import json,sys
           w=len(open('script.txt',encoding='utf-8').read().split()); m=json.load(open('metadata.json',encoding='utf-8'))
+          t=open('script.txt',encoding='utf-8').read().strip(); assert t[-1:] in '.!?', 'script must end with a complete sentence'
           assert 60<=w<=115, f'word count {w}'; assert m.get('title') and len(m['title'])<=100 and m.get('description')
           print('script OK', w, 'words |', m['title'])"; }
           AGENT_TIMEOUT=600 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md
-          check || { AGENT_TIMEOUT=420 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md "Your previous files failed validation. Fix script.txt (75-95 words) and metadata.json (valid JSON with title <=90 chars and description)."; check; }
+          check || { AGENT_TIMEOUT=420 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md "Your previous files failed validation. Fix script.txt (75-95 words, ending with a complete sentence) and metadata.json (valid JSON with title <=90 chars and description)."; check; }
 
       - name: Agent 4 - Voice (narration + word timing)
         run: python3 scripts/voice.py $PROJ $(python3 -c "import json;print(json.load(open('$WORK/topic.json')).get('language','en'))")
@@ -79,9 +80,14 @@ jobs:
       - name: Agent 3 - Animation, 3D-style motion graphics and effects
         working-directory: /home/runner/w/proj
         run: |
-          STYLES="3b1b-math flat-science vox-doc bytebytego-diagram kodekloud-devops"
-          N=$(( $(wc -l < $GITHUB_WORKSPACE/state/videos.csv 2>/dev/null || echo 0) % 5 + 1 ))
-          STYLE=$(echo $STYLES | cut -d' ' -f$N); echo "STYLE=$STYLE" >> $GITHUB_ENV; echo "style: $STYLE"
+          # channel.md "Visual style:" pins one style; otherwise rotate through the explainer styles
+          STYLE=$(grep -oP '^- Visual style:\s*\K[a-z0-9-]+' $GITHUB_WORKSPACE/channel.md || true)
+          if [ -z "$STYLE" ] || [ ! -d .claude/skills/yt-video/styles/$STYLE ]; then
+            STYLES="3b1b-math flat-science vox-doc bytebytego-diagram kodekloud-devops"
+            N=$(( $(wc -l < $GITHUB_WORKSPACE/state/videos.csv 2>/dev/null || echo 0) % 5 + 1 ))
+            STYLE=$(echo $STYLES | cut -d' ' -f$N)
+          fi
+          echo "STYLE=$STYLE" >> $GITHUB_ENV; echo "style: $STYLE"
           sed -e "s/STYLE_NAME/$STYLE/g" -e "s/QA_FEEDBACK//" $GITHUB_WORKSPACE/agents/3-visuals.md > $WORK/visuals.md
           AGENT_TIMEOUT=1500 bash $GITHUB_WORKSPACE/scripts/agent.sh $WORK/visuals.md || true
           test -f videos/daily/script.json && test -f videos/daily/timeline.json

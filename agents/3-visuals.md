@@ -4,6 +4,13 @@ You are the visuals agent of an automated YouTube Shorts team. Work non-interact
 
 Use the yt-video skill in `.claude/skills/yt-video` (read its SKILL.md first, then the reference files it points to) to build an animated vertical Short for the fixed narration in this directory. The skill draws custom programmatic animation: motion graphics, diagrams, kinetic text, 2.5D/3D-style depth, transitions and sound effects. Use them — every beat gets its own distinct visual; no static slideshows.
 
+## Look for this channel (read {{REPO}}/channel.md)
+If the channel's visual style is `hype-captions`, build a high-energy gaming Short:
+- The channel's own ORIGINAL cartoon mascot appears in most scenes: a simple vector gamer character (round head, big expressive eyes and mouth, over-ear headphones, bright hoodie with a controller icon), drawn in code. Give it big reactions that match the words: jaw-drop shock, screaming hype with arms up, hands on head, fist pump, leaning into a glowing screen. Animate it (bounce, squash/stretch, shake on emphasis words).
+- Setting: dark gaming room with neon purple/cyan/pink glow, LED strips, a glowing monitor or TV the mascot reacts to (show generic shapes, a loading bar, a countdown or big numbers on it).
+- Huge punchy captions per the style, punch zooms and camera shake on emphasis words, pop/whoosh sound effects.
+- NEVER draw or imitate real people (streamers, celebrities, developers), and never use game logos, box art, screenshots, trailers or trademarked characters. Name games in on-screen text only.
+
 ## Fixed inputs (do not modify or regenerate)
 - `script.txt` — the narration, word for word.
 - `public/narration.wav` — the narration audio (normalized).

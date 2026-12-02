@@ -3,11 +3,12 @@
 The research and script agents follow this file. The owner may edit anything above "Learnings" once; the manager agent edits only "Learnings".
 
 - Channel: Alfahsatar (@alfhastar7)
-- Niche: AUTO — the research agent reads the channel's own recent uploads and stays in that niche. Replace AUTO with a short niche description to pin it (for example: "AI and tech news explained simply").
+- Niche: Gaming news and hype — GTA 6, big game releases, trailers, leaks confirmed by reliable outlets, record-breaking gaming moments, viral gaming trends.
 - Language: en (ISO code; for Hindi write hi)
 - Region for trends: IN
 - Audience: curious viewers aged 16–35 on mobile.
-- Tone: fast, clear, confident, friendly. No hype words, no clickbait lies.
+- Tone: HIGH ENERGY hype, like an excited gamer friend: short punchy sentences, big reactions ("No way.", "This is insane."), but every fact true. No clickbait lies, no fake leaks.
+- Visual style: hype-captions (huge captions + the channel's own cartoon gamer mascot reacting)
 - Never: medical, financial or legal advice; tragedies used for views; claims about private people; politics-baiting.
 
 ## Learnings
