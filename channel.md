@@ -9,6 +9,9 @@ The research and script agents follow this file. The owner may edit anything abo
 - Audience: curious viewers aged 16–35 on mobile.
 - Tone: HIGH ENERGY hype, like an excited gamer friend: short punchy sentences, big reactions ("No way.", "This is insane."), but every fact true. No clickbait lies, no fake leaks.
 - Visual style: hype-captions (huge captions + the channel's own cartoon gamer mascot reacting)
+- Mascot: ALFA — the channel's cartoon gamer (headphones, red hoodie with a yellow controller). Every Short is a mini story where Alfa reacts to one REAL gaming news item or fact. Alfa is fictional; the news and numbers are real.
+- Format (from the channel audit, 2 Dec 2026): the best videos were a named cartoon character in a story (Gerald the Turkey: 394-881 views) and "Why...?" questions (1,073 views). Gaming clips without a character got 10-97 views. Stay in this one lane: no other topics, English only.
+- Title rules: under 50 characters; either "Alfa + story + a number" (e.g. "Alfa Waited 12 Years for GTA 6... Then This 🎮") or a "Why...?" question about the game (e.g. "Why GTA 6 Isn't Set in the Real Florida"); 1-2 emoji at the end; the number must be true.
 - Never: medical, financial or legal advice; tragedies used for views; claims about private people; politics-baiting.
 
 ## Learnings
