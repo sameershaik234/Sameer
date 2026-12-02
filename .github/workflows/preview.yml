@@ -16,7 +16,7 @@ jobs:
       - name: Download the run's video and build the sheet
         env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
         run: |
-          sudo apt-get install -y -qq ffmpeg >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           gh run download ${{ inputs.run_id }} -R ${{ github.repository }} -D /tmp/a
           V=$(find /tmp/a -name final.mp4 | head -1); test -n "$V"
           mkdir -p previews && bash scripts/sheet.sh "$V" previews/${{ inputs.run_id }}.jpg
