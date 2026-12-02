@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" id="mascot">
+  <defs>
+    <linearGradient id="hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF2D55"/><stop offset="1" stop-color="#C2133A"/></linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD9B0"/><stop offset="1" stop-color="#F2B985"/></linearGradient>
+  </defs>
+  <!-- body / hoodie -->
+  <path d="M70 400 C70 300 120 262 200 262 C280 262 330 300 330 400 Z" fill="url(#hood)" stroke="#120818" stroke-width="8"/>
+  <path d="M160 268 L200 312 L240 268" fill="none" stroke="#120818" stroke-width="7" stroke-linejoin="round"/>
+  <!-- controller logo on hoodie -->
+  <g transform="translate(200 352)">
+    <path d="M-46 -14 C-46 -26 -36 -30 -26 -30 L26 -30 C36 -30 46 -26 46 -14 L52 12 C54 24 42 30 34 22 L22 10 L-22 10 L-34 22 C-42 30 -54 24 -52 12 Z" fill="#FFE600" stroke="#120818" stroke-width="6"/>
+    <rect x="-32" y="-14" width="16" height="5" rx="2" fill="#120818"/><rect x="-26.5" y="-19.5" width="5" height="16" rx="2" fill="#120818"/>
+    <circle cx="22" cy="-16" r="5" fill="#120818"/><circle cx="32" cy="-8" r="5" fill="#120818"/>
+  </g>
+  <!-- head -->
+  <circle cx="200" cy="158" r="108" fill="url(#skin)" stroke="#120818" stroke-width="8"/>
+  <!-- hair -->
+  <path d="M96 140 C92 70 150 38 205 42 C262 40 312 76 304 142 C290 112 270 100 250 106 C236 84 212 86 196 100 C176 84 150 90 140 110 C122 104 104 116 96 140 Z" fill="#1B1030" stroke="#120818" stroke-width="7" stroke-linejoin="round"/>
+  <!-- headphones -->
+  <path d="M86 168 C76 64 324 64 314 168" fill="none" stroke="#120818" stroke-width="26" stroke-linecap="round"/>
+  <path d="M86 168 C76 64 324 64 314 168" fill="none" stroke="#00C2FF" stroke-width="12" stroke-linecap="round"/>
+  <rect x="64" y="140" width="44" height="74" rx="20" fill="#00C2FF" stroke="#120818" stroke-width="8"/>
+  <rect x="292" y="140" width="44" height="74" rx="20" fill="#00C2FF" stroke="#120818" stroke-width="8"/>
+  <!-- eyebrows (hyped) -->
+  <path d="M138 118 L180 128" stroke="#120818" stroke-width="10" stroke-linecap="round"/>
+  <path d="M262 118 L220 128" stroke="#120818" stroke-width="10" stroke-linecap="round"/>
+  <!-- eyes -->
+  <ellipse cx="160" cy="156" rx="24" ry="28" fill="#fff" stroke="#120818" stroke-width="6"/>
+  <ellipse cx="240" cy="156" rx="24" ry="28" fill="#fff" stroke="#120818" stroke-width="6"/>
+  <circle cx="164" cy="160" r="12" fill="#120818"/><circle cx="236" cy="160" r="12" fill="#120818"/>
+  <circle cx="168" cy="155" r="4" fill="#fff"/><circle cx="240" cy="155" r="4" fill="#fff"/>
+  <!-- open hype mouth -->
+  <path d="M154 202 C154 196 246 196 246 202 C246 248 220 262 200 262 C180 262 154 248 154 202 Z" fill="#5A0F22" stroke="#120818" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M160 204 L240 204 L236 216 L164 216 Z" fill="#fff"/>
+  <ellipse cx="200" cy="244" rx="24" ry="11" fill="#FF6F91"/>
+</svg>
