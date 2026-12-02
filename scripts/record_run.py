@@ -27,10 +27,10 @@ row = {"finished_at": datetime.datetime.utcnow().isoformat(timespec="minutes"),
        "youtube_url": yt.get("url", ""), "reason": reason[:400], "run_url": os.environ.get("RUN_URL", "")}
 os.makedirs("state", exist_ok=True)
 path = "state/videos.csv"
-new = not os.path.exists(path)
-with open(path, "a", newline="", encoding="utf-8") as f:
-    w = csv.DictWriter(f, fieldnames=list(row))
-    if new:
-        w.writeheader()
-    w.writerow(row)
+rows = list(csv.DictReader(open(path, encoding="utf-8"))) if os.path.exists(path) else []
+fields = list(row) + [k for r in rows for k in r if k and k not in row]
+with open(path, "w", newline="", encoding="utf-8") as f:  # rewrite so new columns line up with old rows
+    w = csv.DictWriter(f, fieldnames=list(dict.fromkeys(fields)), restval="")
+    w.writeheader()
+    w.writerows([{k: v for k, v in r.items() if k} for r in rows] + [row])
 print("recorded:", row["title"] or row["topic"], "|", row["upload_status"], "|", row["reason"])
