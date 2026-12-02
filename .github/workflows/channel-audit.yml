@@ -1,0 +1,36 @@
+name: channel-audit
+# Prints the channel's totals and every recent upload's stats (title, date, length, views, likes, comments, privacy).
+on: workflow_dispatch
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Channel and videos
+        run: |
+          python3 - <<'PY'
+          import sys, json
+          sys.path.insert(0, "scripts")
+          import yt_api
+          ch = yt_api.my_channel()
+          s = ch["snippet"]; st = ch["statistics"]
+          print("AUDIT CHANNEL|%s|subs=%s|views=%s|videos=%s|created=%s|country=%s" % (s["title"], st.get("subscriberCount"), st.get("viewCount"), st.get("videoCount"), s.get("publishedAt","")[:10], s.get("country")))
+          print("AUDIT DESC|" + s.get("description","").replace("\n"," / ")[:600])
+          up = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+          ids, tok = [], None
+          while len(ids) < 100:
+              r = yt_api.get("playlistItems", part="contentDetails", playlistId=up, maxResults=50, pageToken=tok)
+              ids += [i["contentDetails"]["videoId"] for i in r.get("items", [])]
+              tok = r.get("nextPageToken")
+              if not tok: break
+          vids = yt_api.get("videos", part="snippet,statistics,contentDetails,status", id=",".join(ids[:50])).get("items", [])
+          vids.sort(key=lambda v: v["snippet"]["publishedAt"], reverse=True)
+          for v in vids:
+              sn, s2, cd, ss = v["snippet"], v["statistics"], v["contentDetails"], v["status"]
+              print("AUDIT VIDEO|%s|%s|%s|views=%s|likes=%s|comments=%s|%s|%s" % (sn["publishedAt"][:16], cd["duration"], ss["privacyStatus"], s2.get("viewCount"), s2.get("likeCount"), s2.get("commentCount"), v["id"], sn["title"]))
+          PY
