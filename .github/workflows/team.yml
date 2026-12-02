@@ -131,9 +131,10 @@ jobs:
           [ -f $WORK/topic.json ] || export FAIL_REASON="stopped before a topic was chosen (see run log)"
           [ -f $WORK/topic.json ] && [ ! -f $WORK/final.mp4 ] && export FAIL_REASON="render failed (see run log)"
           python3 scripts/record_run.py
+          [ -f $WORK/final.mp4 ] && mkdir -p previews && bash scripts/sheet.sh $WORK/final.mp4 previews/${{ github.run_id }}.jpg || true
           git config user.name 'ai-youtube-team[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add state/ && git commit -qm "team run: $(tail -1 state/videos.csv | cut -c1-60) [skip ci]" || true
+          git add state/ previews/ 2>/dev/null; git add state/ && git commit -qm "team run: $(tail -1 state/videos.csv | cut -c1-60) [skip ci]" || true
           for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
 
       - uses: actions/upload-artifact@v4
