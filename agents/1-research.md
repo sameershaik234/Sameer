@@ -28,6 +28,7 @@ Write `{{WORK}}/topic.json` (valid JSON, no comments):
   "angle": "the specific hook/angle for this Short",
   "why_now": "which trending item(s) this came from",
   "language": "en",
+  "format": "one of the formats listed in channel.md, different from the last 2 videos in state/videos.csv",
   "key_facts": ["fact 1 with number/name", "fact 2", "fact 3"],
   "sources": ["https://...", "https://..."]
 }

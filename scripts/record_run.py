@@ -21,7 +21,7 @@ if not reason and review and not review.get("pass"):
 if not reason and yt.get("status") not in (None, "uploaded"):
     reason = "upload %s: %s" % (yt.get("status"), yt.get("error") or yt.get("reason", ""))
 row = {"finished_at": datetime.datetime.utcnow().isoformat(timespec="minutes"),
-       "topic": topic.get("topic", ""), "why_now": topic.get("why_now", "")[:200], "title": meta.get("title", ""),
+       "topic": topic.get("topic", ""), "format": topic.get("format", ""), "why_now": topic.get("why_now", "")[:200], "title": meta.get("title", ""),
        "qa_score": review.get("score", ""), "qa_pass": review.get("pass", ""),
        "upload_status": yt.get("status", "not_uploaded"), "video_id": yt.get("video_id", ""),
        "youtube_url": yt.get("url", ""), "reason": reason[:400], "run_url": os.environ.get("RUN_URL", "")}

@@ -11,6 +11,13 @@ The research and script agents follow this file. The owner may edit anything abo
 - Visual style: hype-captions (huge captions + the channel's own cartoon gamer mascot reacting)
 - Mascot: ALFA — the channel's cartoon gamer (headphones, red hoodie with a yellow controller). Every Short is a mini story where Alfa reacts to one REAL gaming news item or fact. Alfa is fictional; the news and numbers are real.
 - Format (from the channel audit, 2 Dec 2026): the best videos were a named cartoon character in a story (Gerald the Turkey: 394-881 views) and "Why...?" questions (1,073 views). Gaming clips without a character got 10-97 views. Stay in this one lane: no other topics, English only.
+- Formats (rotate - never use the same format as either of the last 2 videos in state/videos.csv, so the channel is not "template-based" in YouTube's monetization review):
+  1. alfa-story: Alfa lives a funny gamer moment caused by the news
+  2. why-question: "Why...?" answered with the real reason
+  3. top-3: three surprising facts or features, counted down
+  4. myth-vs-fact: a popular belief about the game, then the truth
+  5. before-after: how something in a game changed (old vs new), with real numbers
+- Goal: monetization (1,000 subscribers + 10M Shorts views in 90 days). Quality and originality beat quantity: 3 strong Shorts a day.
 - Title rules: under 50 characters; either "Alfa + story + a number" (e.g. "Alfa Waited 12 Years for GTA 6... Then This 🎮") or a "Why...?" question about the game (e.g. "Why GTA 6 Isn't Set in the Real Florida"); 1-2 emoji at the end; the number must be true.
 - Never: medical, financial or legal advice; tragedies used for views; claims about private people; politics-baiting.
 
