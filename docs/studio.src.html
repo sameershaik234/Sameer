@@ -321,13 +321,19 @@ let lastOk=0, reportAt=0;
 async function j(u){const r=await fetch(u,{headers:{Accept:"application/vnd.github+json"}});if(!r.ok)throw new Error(r.status);return r.json()}
 async function poll(){
   try{
-    const run=(await j(API+"/actions/workflows/team.yml/runs?per_page=1")).workflow_runs[0];
-    run.steps=((await j(API+"/actions/runs/"+run.id+"/jobs")).jobs[0]||{}).steps||[];
+    // the team wakes every 2 hours; most wake-ups find nothing due and skip, so show the latest real video run
+    const runs=(await j(API+"/actions/workflows/team.yml/runs?per_page=6")).workflow_runs; let run=null;
+    for(const r of runs.slice(0,4)){
+      const js=(await j(API+"/actions/runs/"+r.id+"/jobs")).jobs; const mk=js.find(x=>x.name==="make-short");
+      if(mk&&mk.conclusion!=="skipped"){ r.steps=mk.steps||[]; if(mk.status!=="completed"){r.status="in_progress"} run=r; break; }
+      if(!mk&&js[0]&&js[0].name!=="gate"){ r.steps=js[0].steps||[]; run=r; break; }
+    }
+    if(!run) throw new Error("no video run found");
     let report=REPORT||SNAP.report||null;
     if(Date.now()-reportAt>30*60e3){try{report=(await j(API+"/actions/workflows/report.yml/runs?per_page=1")).workflow_runs[0];reportAt=Date.now()}catch(e){}}
     render(run,report); lastOk=Date.now(); setLive(true,"Live");
     fetch(`https://raw.githubusercontent.com/${REPO}/${BRANCH}/state/videos.csv?t=${Date.now()}`).then(r=>r.ok?r.text():Promise.reject()).then(shelf).catch(()=>{});
-    setTimeout(poll,run.status==="completed"?300e3:90e3);
+    setTimeout(poll,run.status==="completed"?600e3:90e3);
   }catch(e){
     if(!lastOk) setLive(false,SNAP.at?"Snapshot from "+ist(SNAP.at):"Can't reach GitHub right now");
     else setLive(false,"Reconnecting…");

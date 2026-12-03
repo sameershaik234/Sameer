@@ -4,13 +4,13 @@ name: ai-youtube-team
 on:
   workflow_dispatch:
   schedule:
-    # 09:17, 14:47, 20:17 IST. Off-the-hour minutes: GitHub drops scheduled runs under load at :00.
-    - cron: '47 3 * * *'
-    - cron: '17 9 * * *'
-    - cron: '47 14 * * *'
+    # Video slots are 09:17, 14:47 and 20:17 IST. GitHub often delays or drops scheduled runs,
+    # so the team wakes every 2 hours and the gate job makes any video that is due but missing.
+    - cron: '37 */2 * * *'
 permissions:
   contents: write
   issues: write
+  actions: read
 concurrency:
   group: ai-youtube-team
   cancel-in-progress: false
@@ -24,7 +24,40 @@ env:
   PROJ: /home/runner/w/proj
   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: g
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "go=true" >> $GITHUB_OUTPUT; exit 0; fi
+          BUSY=$(gh run list -R ${{ github.repository }} -w team.yml -s in_progress --json databaseId -q '[.[]|select(.databaseId!=${{ github.run_id }})]|length')
+          python3 - "$BUSY" <<'PY'
+          import csv, os, sys, datetime as dt
+          ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
+          now = dt.datetime.now(ist); today = now.date()
+          due = sum(now >= dt.datetime.combine(today, dt.time(h, m), ist) for h, m in [(9, 17), (14, 47), (20, 17)])
+          rows = []
+          try: rows = list(csv.DictReader(open("state/videos.csv", encoding="utf-8")))
+          except FileNotFoundError: pass
+          def day(r):
+              try: return dt.datetime.fromisoformat(r["finished_at"]).replace(tzinfo=dt.timezone.utc).astimezone(ist).date()
+              except Exception: return None
+          todays = [r for r in rows if day(r) == today]
+          up = sum(r.get("upload_status") == "uploaded" for r in todays)
+          busy = int(sys.argv[1] or 0)
+          go = busy == 0 and up < due and len(todays) < 2 * due + 1
+          print(f"IST {now:%H:%M} due={due} uploaded={up} attempts={len(todays)} busy={busy} -> go={go}")
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"go={'true' if go else 'false'}\n")
+          PY
   make-short:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
