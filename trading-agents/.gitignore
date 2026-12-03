@@ -1,0 +1,5 @@
+.env
+state/
+journal/
+reports/
+logs/

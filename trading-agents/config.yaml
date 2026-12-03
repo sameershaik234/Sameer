@@ -1,0 +1,38 @@
+# Trading agents settings. Change these numbers, save, and restart run_agents.bat.
+# DEMO ONLY: the Connector refuses to run on a real-money account.
+
+# Names as they appear in the Trade W / MT5 Market Watch. The Connector finds the
+# closest MT5 symbol name automatically (for example "NIFTY 50" -> "NIFTY50").
+symbols:
+  - XAUUSD
+  - NIFTY 50
+
+timezone: Asia/Kolkata          # all times below are India time (IST)
+
+session:
+  days: [Mon, Tue, Wed, Thu, Fri]
+  start: "13:30"                # agents start looking for trades
+  stop_new_trades: "21:00"      # no new trades after this time
+  close_all: "21:30"            # intraday: every open trade is closed here, then the daily report is written
+
+risk:
+  risk_per_trade_pct: 1.0       # max loss if a stop-loss is hit, as % of balance
+  max_daily_loss_pct: 3.0       # if the day's loss reaches this, close everything and stop until tomorrow
+  max_open_positions: 2         # across all symbols
+  max_trades_per_symbol_per_day: 2
+  reward_to_risk: 2.0           # take-profit distance = 2 x stop-loss distance
+  atr_stop_multiplier: 1.5      # stop-loss distance = 1.5 x ATR (average candle range)
+  max_spread_atr_fraction: 0.25 # skip a trade if the spread is more than 25% of ATR
+
+strategy:
+  trend_timeframe: H1           # Agent 2 reads the trend on 1-hour candles
+  entry_timeframe: M15          # and times the entry on 15-minute candles
+  trend_ema_fast: 50
+  trend_ema_slow: 200
+  entry_ema: 20
+  rsi_period: 14
+  atr_period: 14
+  pullback_lookback_bars: 3     # entry candle must have touched the EMA20 within this many bars
+
+poll_seconds: 60                # how often the agents check the market
+magic_number: 260312            # tag on every order so the agents only touch their own trades
