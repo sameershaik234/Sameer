@@ -1,17 +1,26 @@
 # Channel brief
 
-The story and QA agents follow this file. The owner may edit anything above "Learnings"; the manager agent edits only "Learnings".
+The research, script and visuals agents follow this file. The owner may edit anything above "Learnings"; the manager agent edits only "Learnings".
 
 - Channel: Alfahsatar (@alfhastar7)
-- Niche (since 3 Dec 2026): wordless 3D cute-animal mini stories — surprising transformations and cute reveals (reference: a coconut falls, sprouts into a palm, a coconut cracks open and a baby chick with a birthday cake appears).
-- Output: 1 Short per day, 20 seconds, made with AI video (fal.ai). Quality over quantity.
-- Language: none spoken (titles and descriptions in English)
-- Audience: everyone on mobile who likes cute, satisfying, feel-good Shorts. Setting stays "not made for kids".
-- Previous lanes (gaming cartoons, science) are paused. Do not mix topics.
-- Never: existing characters or brands, real people, animals hurt or scared, gross or creepy content.
-- Originality (YouTube refuses monetization for template-based AI content): every story must have a different animal, a different setting and a different transformation from the last 30 videos. Vary seasons, places (jungle, snow, ocean, kitchen, garden, space), and payoffs.
-- Title rules: under 50 characters, a curiosity hook about the transformation, 1-2 emoji at the end (e.g. "This Coconut Had a Secret Inside 🥥🐣").
+- Niche (since 3 Dec 2026): funny cartoon mini stories starring GERALD THE TURKEY. Chosen from the channel audit: Gerald's Shorts were the channel's best performers (394-881 views), ahead of everything else. One lane only; gaming, science and 3D animal plans are paused.
+- Output: 3 free Shorts a day, 30-40 seconds, narrated, with music.
+- Language: en
+- Region for trends: IN
+- Audience: everyone on mobile who likes funny, feel-good cartoon Shorts. Setting stays "not made for kids".
+- Mascot: GERALD THE TURKEY. Reference drawing: branding/gerald.svg — brown round body, big fan of orange and yellow tail feathers, red wattle, yellow beak and legs, big worried eyes, and his signature tiny GREEN BOW TIE. Gerald is lovable, a bit nervous and over-ambitious; his plans go hilariously wrong, then end with a sweet or funny twist. Gerald is never hurt, eaten or in real danger.
+- Story source: the research agent picks something people care about RIGHT NOW (the season, a holiday, a trend, a viral moment, a big event, an everyday struggle) and Gerald lives it. Examples that worked: "Gerald the Turkey Survived Thanksgiving... Then Black Friday Happened", "Gerald Tried to Wrap 347 Christmas Presents", "Gerald's New Year's Resolution Lasted 4 Seconds". Stories are fiction; any real-world fact mentioned must be true.
+- Formats (rotate; never the same as either of the last 2 videos in state/videos.csv, so the channel is not "template-based" for monetization review):
+  1. gerald-tries: Gerald tries something ambitious and it escalates
+  2. gerald-vs: Gerald against an everyday enemy (alarm clock, wifi, the cold, a diet)
+  3. gerald-holiday: Gerald survives a holiday or season moment
+  4. gerald-learns: Gerald discovers a REAL surprising animal or world fact the hard way
+  5. gerald-friends: Gerald with one recurring friend (a calm penguin named Pip) — max 1 in 4 videos
+- Tone: warm and funny, a storyteller narrator, short sentences, one clear joke per beat, a twist at the end.
+- Title rules (from the best titles on this channel): start with "Gerald", a concrete number when it fits, under 50 characters, 1-2 emoji at the end (e.g. "Gerald Tried to Wrap 347 Christmas Presents 🎄🦃").
+- Visual style: flat-science (used as a base; see agents/3-visuals.md for Gerald's bright cartoon look)
+- Never: existing characters or brands, real people, violence, Gerald being hurt or cooked, gross content, medical/financial advice.
 - Goal: monetization (1,000 subscribers + 10M Shorts views in 90 days).
 
 ## Learnings
-- Audit 2 Dec 2026: named character stories (Gerald the Turkey: 394-881 views) and curiosity "Why?" titles (1,073 views) beat everything else on this channel. A recurring cute character may help - consider giving the most popular animal a name and bringing it back.
+- Audit 2 Dec 2026: Gerald stories (394-881 views) and "Why?" curiosity titles (1,073 views) beat everything else on this channel. Two Gerald videos posted in the same minute got only 8 views each - space uploads out.

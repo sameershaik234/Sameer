@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440">
+  <!-- tail feathers -->
+  <g stroke="#3A1E0E" stroke-width="7" stroke-linejoin="round">
+    <ellipse cx="200" cy="190" rx="60" ry="150" fill="#E8542B" transform="rotate(-60 200 260)"/>
+    <ellipse cx="200" cy="190" rx="60" ry="150" fill="#F5A524" transform="rotate(-30 200 260)"/>
+    <ellipse cx="200" cy="190" rx="60" ry="150" fill="#E8542B"/>
+    <ellipse cx="200" cy="190" rx="60" ry="150" fill="#F5A524" transform="rotate(30 200 260)"/>
+    <ellipse cx="200" cy="190" rx="60" ry="150" fill="#E8542B" transform="rotate(60 200 260)"/>
+  </g>
+  <!-- legs -->
+  <path d="M170 380 L165 425 M165 425 L148 432 M165 425 L172 436 M230 380 L235 425 M235 425 L252 432 M235 425 L228 436" stroke="#F2A900" stroke-width="10" stroke-linecap="round"/>
+  <!-- body -->
+  <ellipse cx="200" cy="300" rx="105" ry="95" fill="#8B4A23" stroke="#3A1E0E" stroke-width="8"/>
+  <ellipse cx="200" cy="320" rx="60" ry="55" fill="#B8693A"/>
+  <!-- wings -->
+  <path d="M100 290 C70 320 85 365 125 360 C120 335 118 310 100 290 Z" fill="#6E3818" stroke="#3A1E0E" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M300 290 C330 320 315 365 275 360 C280 335 282 310 300 290 Z" fill="#6E3818" stroke="#3A1E0E" stroke-width="7" stroke-linejoin="round"/>
+  <!-- head -->
+  <circle cx="200" cy="185" r="70" fill="#9C5A2E" stroke="#3A1E0E" stroke-width="8"/>
+  <!-- eyes -->
+  <ellipse cx="176" cy="172" rx="20" ry="24" fill="#fff" stroke="#3A1E0E" stroke-width="5"/>
+  <ellipse cx="224" cy="172" rx="20" ry="24" fill="#fff" stroke="#3A1E0E" stroke-width="5"/>
+  <circle cx="180" cy="176" r="10" fill="#1A0E08"/><circle cx="220" cy="176" r="10" fill="#1A0E08"/>
+  <circle cx="183" cy="172" r="3.5" fill="#fff"/><circle cx="223" cy="172" r="3.5" fill="#fff"/>
+  <!-- worried brows (Gerald is always a little nervous) -->
+  <path d="M158 152 L190 138" stroke="#3A1E0E" stroke-width="7" stroke-linecap="round"/>
+  <path d="M242 152 L210 138" stroke="#3A1E0E" stroke-width="7" stroke-linecap="round"/>
+  <!-- beak + wattle -->
+  <path d="M188 200 L212 200 L200 222 Z" fill="#F2A900" stroke="#3A1E0E" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M206 210 C222 222 222 250 208 256 C198 240 200 224 206 210 Z" fill="#E0312B" stroke="#3A1E0E" stroke-width="5"/>
+  <!-- signature item: tiny green bow tie -->
+  <path d="M178 262 L200 272 L178 284 Z M222 262 L200 272 L222 284 Z" fill="#2BB673" stroke="#3A1E0E" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="200" cy="273" r="7" fill="#2BB673" stroke="#3A1E0E" stroke-width="4"/>
+</svg>

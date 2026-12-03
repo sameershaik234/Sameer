@@ -5,15 +5,16 @@ You are the visuals agent of an automated YouTube Shorts team. Work non-interact
 Use the yt-video skill in `.claude/skills/yt-video` (read its SKILL.md first, then the reference files it points to) to build an animated vertical Short for the fixed narration in this directory. The skill draws custom programmatic animation: motion graphics, diagrams, kinetic text, 2.5D/3D-style depth, transitions and sound effects. Use them — every beat gets its own distinct visual; no static slideshows.
 
 ## Look for this channel (read {{REPO}}/channel.md)
-If the channel's visual style is `hype-captions`, build a high-energy gaming Short:
-- The channel's own ORIGINAL cartoon mascot, ALFA, appears in most scenes: a simple vector gamer character (round head, dark hair, big expressive eyes and mouth, cyan over-ear headphones, red hoodie with a yellow controller icon), drawn in code. Keep him identical in every scene and every video - viewers must recognise him. The reference drawing is {{REPO}}/branding/mascot.svg: reuse or embed that SVG as the base and animate its parts. Give it big reactions that match the words: jaw-drop shock, screaming hype with arms up, hands on head, fist pump, leaning into a glowing screen. Animate it (bounce, squash/stretch, shake on emphasis words).
-- Setting: dark gaming room with neon purple/cyan/pink glow, LED strips, a glowing monitor or TV the mascot reacts to (show generic shapes, a loading bar, a countdown or big numbers on it).
-- Huge punchy captions per the style, punch zooms and camera shake on emphasis words, pop/whoosh sound effects.
-- Variety (a review of an earlier Short found every frame looked the same): every scene must look DIFFERENT from the one before - change at least two of: Alfa's position (left / right / centre / close-up face filling the frame), Alfa's size, his pose and expression, the background colour, the camera (zoom in, zoom out, tilt), the main graphic. Never keep the same layout for more than one scene.
-- Alfa is BIG: at least 45% of the frame height in most scenes, and at least one close-up where his reacting face fills most of the frame. A different, exaggerated expression in every scene (shock, scream, laugh, cry-laugh, jaw drop, side-eye, celebrate).
-- Fill the 1080x1920 frame: no empty black bands. The top third holds one HUGE graphic (a big number, a big word or a big icon, text at least 90 px tall), the middle holds Alfa, captions sit below him.
-- Any text on screen is at least 60 px tall; never put more than 3 words in a card. If a label would be smaller, cut it.
-- NEVER draw or imitate real people (streamers, celebrities, developers), and never use game logos, box art, screenshots, trailers or trademarked characters. Name games in on-screen text only.
+Build a bright, funny cartoon story Short starring the channel mascot, GERALD THE TURKEY:
+- Draw Gerald from the reference {{REPO}}/branding/gerald.svg: reuse or embed that SVG as the base and animate its parts (eyes, brows, wings, tail feathers, legs). Keep him identical in every scene and every video, always with his green bow tie.
+- Gerald acts out the story: walking, running, flapping, jumping, falling over, carrying things, hiding. Exaggerated expressions per beat (panic, pride, shock, sheepish grin), squash and stretch, little bounces, sweat drops, motion lines, puffs of smoke.
+- Bright, warm cartoon worlds that match the story (a cosy living room, a snowy street, a shop, a kitchen, a farm, a party), built from simple flat shapes with parallax depth: background, middle, foreground. Daytime colours, never dark or gloomy.
+- Every scene looks DIFFERENT from the one before: new place or new camera (wide shot, close-up on Gerald's face, from behind, from above), never the same layout twice in a row.
+- Gerald is BIG: at least 40% of the frame height in most scenes, plus at least one close-up where his face fills the frame.
+- Props tell the joke: a huge pile of presents, a tangled light string, an exploding alarm clock. Use the story's numbers as big on-screen text (at least 90 px tall).
+- Captions: bold, readable, at least 60 px, in the lower third, never covering Gerald's face.
+- Sound effects on every gag (boing, whoosh, crash, pop).
+- NEVER draw or imitate real people or existing cartoon characters, logos or brands. Gerald is never hurt, cooked or in real danger.
 
 ## Fixed inputs (do not modify or regenerate)
 - `script.txt` — the narration, word for word.
