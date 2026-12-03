@@ -3,11 +3,7 @@ name: ai-youtube-team
 # 1 Research -> 2 Script -> 4 Voice -> 3 Animation/FX -> 4 Music -> 5 QA (one auto-fix) -> 6 Upload. Agent 7 is report.yml.
 on:
   workflow_dispatch:
-  schedule:
-    # 09:17, 14:47, 20:17 IST. Off-the-hour minutes: GitHub drops scheduled runs under load at :00.
-    - cron: '47 3 * * *'
-    - cron: '17 9 * * *'
-    - cron: '47 14 * * *'
+  # schedule removed 2026-12-03: channel switched to 1 daily 3D animal Short (animal-3d.yml). Manual runs still work.
 permissions:
   contents: write
   issues: write

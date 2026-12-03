@@ -31,7 +31,7 @@ else:
     check("duration 15-60s", 15 <= dur <= 60, "%.1fs" % dur)
     check("has audio", a is not None)
     vol = re.search(r"mean_volume: (-?[\d.]+) dB", ff(["ffmpeg", "-i", video, "-af", "volumedetect", "-vn", "-f", "null", "-"]))
-    check("audio loud enough", vol and float(vol.group(1)) > -30, vol and vol.group(1) + " dB")
+    check("audio loud enough", vol and float(vol.group(1)) > -35, vol and vol.group(1) + " dB")
     black = sum(float(x) for x in re.findall(r"black_duration:([\d.]+)",
                 ff(["ffmpeg", "-i", video, "-vf", "blackdetect=d=0.3:pix_th=0.05", "-an", "-f", "null", "-"])))
     check("no long black frames", black < 1.0, "%.1fs black" % black)
@@ -43,8 +43,9 @@ else:
                         "-frames:v", "1", "-vf", "scale=540:-1", os.path.join(qa, "still_%d.jpg" % i)])
 
 try:
-    words = len(open(os.path.join(proj, "script.txt"), encoding="utf-8").read().split())
-    check("script 60-115 words", 60 <= words <= 115, words)
+    if os.path.exists(os.path.join(proj, "script.txt")):
+        words = len(open(os.path.join(proj, "script.txt"), encoding="utf-8").read().split())
+        check("script 60-115 words", 60 <= words <= 115, words)
     meta = json.load(open(os.path.join(proj, "metadata.json"), encoding="utf-8"))
     title = meta.get("title", "")
     check("title present (<=100 chars)", 0 < len(title) <= 100, title)

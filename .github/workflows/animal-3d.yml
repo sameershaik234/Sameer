@@ -1,0 +1,109 @@
+name: animal-3d-short
+# 1 paid 3D cute-animal story Short per day (fal.ai), fully automatic.
+# Story (Claude) -> first frame (AI image) -> 4 x 5s clips, each starting on the previous clip's last frame
+# -> original music -> QA (auto + agent) -> upload -> memory + preview.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 11 * * *'   # 17:13 IST, evening Shorts traffic
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: animal-3d
+  cancel-in-progress: false
+env:
+  YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+  YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+  YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+  CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  FAL_KEY: ${{ secrets.FAL_KEY }}
+  FAL_IMAGE_MODEL: ${{ vars.FAL_IMAGE_MODEL }}
+  FAL_VIDEO_MODEL: ${{ vars.FAL_VIDEO_MODEL }}
+  WORK: /home/runner/w
+  PROJ: /home/runner/w/proj
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+jobs:
+  make-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Install tools
+        run: |
+          test -n "$FAL_KEY" || { echo "::error::FAL_KEY secret is missing - add it in Settings > Secrets > Actions"; exit 1; }
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          npm install -g @anthropic-ai/claude-code opencode-ai@1.19.6 >/dev/null
+          pip install -q numpy soundfile
+          mkdir -p $WORK/clips $PROJ $WORK/qa
+
+      - name: Agent 1+2 - Story writer
+        run: |
+          cd $WORK && AGENT_TIMEOUT=600 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/animal-story.md
+          python3 - <<'PY'
+          import json, os
+          s = json.load(open(os.environ['WORK'] + '/story.json'))
+          assert len(s['beats']) == 4 and s['first_frame'] and s['title'], 'story.json incomplete'
+          s['title'] = s['title'][:90]
+          json.dump({'title': s['title'], 'description': s.get('description', ''), 'hashtags': s.get('hashtags', []),
+                     'category_id': s.get('category_id', '1')}, open(os.environ['PROJ'] + '/metadata.json', 'w'), ensure_ascii=False)
+          json.dump({'topic': s['animal'] + ' ' + s['situation'], 'format': 'animal-3d', 'why_now': s.get('music_mood', ''), 'language': 'en'},
+                    open(os.environ['WORK'] + '/topic.json', 'w'), ensure_ascii=False)
+          print('STORY:', s['title'], '|', s['animal'], s['situation'])
+          PY
+
+      - name: Agent 3 - 3D video (first frame + 4 chained clips)
+        run: |
+          S=$WORK/story.json; j() { python3 -c "import json,sys;s=json.load(open('$S'));print($1)"; }
+          CHAR=$(j "s['character']"); STYLE=$(j "s['style']")
+          python3 scripts/fal_gen.py image "$(j "s['first_frame']"), $CHAR, $STYLE, vertical 9:16" $WORK/clips/start0.jpg
+          for i in 0 1 2 3; do
+            python3 scripts/fal_gen.py video "$(j "s['beats'][$i]"). The character: $CHAR. $STYLE. No text, no watermark." $WORK/clips/start$i.jpg $WORK/clips/c$i.mp4 5
+            ffmpeg -y -loglevel error -sseof -0.1 -i $WORK/clips/c$i.mp4 -frames:v 1 -q:v 2 $WORK/clips/start$((i+1)).jpg
+          done
+          for i in 0 1 2 3; do ffmpeg -y -loglevel error -i $WORK/clips/c$i.mp4 -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p" -an -c:v libx264 -crf 18 $WORK/clips/n$i.mp4; done
+          printf "file '%s'\n" $WORK/clips/n0.mp4 $WORK/clips/n1.mp4 $WORK/clips/n2.mp4 $WORK/clips/n3.mp4 > $WORK/clips/list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i $WORK/clips/list.txt -f lavfi -i anullsrc=r=48000:cl=stereo -shortest -c:v copy -c:a aac $WORK/silent.mp4
+
+      - name: Agent 4 - Original music
+        run: python3 scripts/music.py $WORK/silent.mp4 $WORK/final.mp4 ${{ github.run_id }}
+
+      - name: Agent 5 - Quality check
+        id: qa
+        run: |
+          python3 scripts/qa_check.py $WORK/final.mp4 $PROJ $WORK/qa
+          AGENT_TIMEOUT=600 bash scripts/agent.sh agents/5-qa.md "This is a WORDLESS 3D cute-animal story Short (no narration, no script.txt). The story is in $WORK/story.json. Judge: does the story read clearly from the pictures, is the character consistent across stills, any glitches (melting faces, extra limbs, warped objects, text/watermarks), and is it cute and safe?"
+          python3 -c "import json;a=json.load(open('$WORK/qa/auto.json'));r=json.load(open('$WORK/qa/review.json'));print('QA',r.get('score'),r.get('summary'));print('pass=' + ('true' if a['ok'] and r.get('pass') and float(r.get('score',0))>=7 else 'false'))" | tee /dev/stderr | grep '^pass=' >> $GITHUB_OUTPUT
+
+      - name: Agent 6 - Upload to YouTube
+        if: steps.qa.outputs.pass == 'true' && vars.UPLOAD_ENABLED != 'false'
+        run: |
+          up() { python3 scripts/upload_youtube.py --file $WORK/final.mp4 --metadata $PROJ/metadata.json --privacy "${{ vars.PRIVACY || 'public' }}" --language en; }
+          up || { echo "upload failed, retrying in 2 minutes"; sleep 120; up; }
+
+      - name: Save run to team memory
+        if: always()
+        run: |
+          [ -f $WORK/story.json ] || export FAIL_REASON="stopped before a story was written (see run log)"
+          [ -f $WORK/story.json ] && [ ! -f $WORK/final.mp4 ] && export FAIL_REASON="video generation failed (see run log; check fal.ai credit)"
+          python3 scripts/record_run.py
+          [ -f $WORK/final.mp4 ] && mkdir -p previews && bash scripts/sheet.sh $WORK/final.mp4 previews/${{ github.run_id }}.jpg || true
+          git config user.name 'ai-youtube-team[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add state/ previews/ 2>/dev/null; git commit -qm "animal 3D run [skip ci]" || true
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: animal-${{ github.run_id }}
+          path: |
+            /home/runner/w/final.mp4
+            /home/runner/w/story.json
+            /home/runner/w/qa
+          retention-days: 7
