@@ -23,9 +23,10 @@ jobs:
           for S in "$S1" "$S2" "$S3" "$S4" "$S5"; do
             i=$((i+1))
             P=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$S, $STYLE")
-            for try in 1 2 3; do
-              curl -sf -m 180 -o s$i.jpg "https://image.pollinations.ai/prompt/$P?width=1080&height=1920&nologo=true&seed=42&model=flux" && break; sleep 15
+            for try in 1 2 3 4 5 6; do
+              curl -sf -m 180 -o s$i.jpg "https://image.pollinations.ai/prompt/$P?width=1080&height=1920&nologo=true&seed=42&model=flux" && break; echo "busy, retry $try"; sleep 30
             done
+            sleep 20
             ls -la s$i.jpg
             # slow push-in / pan = "camera move"
             Z=$([ $((i%2)) = 1 ] && echo "min(zoom+0.0009,1.18)" || echo "if(eq(on,0),1.18,max(zoom-0.0009,1.0))")
