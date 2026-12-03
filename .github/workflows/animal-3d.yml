@@ -4,8 +4,7 @@ name: animal-3d-short
 # -> original music -> QA (auto + agent) -> upload -> memory + preview.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '43 11 * * *'   # 17:13 IST, evening Shorts traffic
+  # schedule off: needs a paid FAL_KEY. Add the secret and restore the cron to turn it on.
 permissions:
   contents: write
   issues: write
