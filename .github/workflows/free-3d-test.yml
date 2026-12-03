@@ -1,0 +1,39 @@
+name: free-3d-test
+# Test of the FREE "3D look" path: AI images (pollinations.ai, no key) + camera motion with ffmpeg.
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Generate 5 scenes and animate them
+        run: |
+          mkdir -p /tmp/t && cd /tmp/t
+          STYLE="Pixar style 3D animated movie still, cute, soft cinematic sunlight, shallow depth of field, highly detailed, vertical composition"
+          S1="a big green coconut falling from a tall palm tree, tropical beach, blue sky"
+          S2="a green coconut lying on sandy ground with a small crack, something moving inside, tropical palm trees background"
+          S3="a cute fluffy yellow baby chick bursting out of a cracked green coconut, coconut water splashing, tropical background"
+          S4="a cute fluffy yellow baby chick sitting inside half a green coconut shell, big sparkling eyes, tropical palm trees background"
+          S5="a cute fluffy yellow baby chick inside half a green coconut shell holding a tiny birthday cake with one candle, happy, tropical background"
+          i=0
+          for S in "$S1" "$S2" "$S3" "$S4" "$S5"; do
+            i=$((i+1))
+            P=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$S, $STYLE")
+            for try in 1 2 3; do
+              curl -sf -m 180 -o s$i.jpg "https://image.pollinations.ai/prompt/$P?width=1080&height=1920&nologo=true&seed=42&model=flux" && break; sleep 15
+            done
+            ls -la s$i.jpg
+            # slow push-in / pan = "camera move"
+            Z=$([ $((i%2)) = 1 ] && echo "min(zoom+0.0009,1.18)" || echo "if(eq(on,0),1.18,max(zoom-0.0009,1.0))")
+            ffmpeg -y -loglevel error -loop 1 -i s$i.jpg -vf "scale=2160:-1,zoompan=z='$Z':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=72:s=1080x1920:fps=24,format=yuv420p" -frames:v 72 -c:v libx264 c$i.mp4
+          done
+          ffmpeg -y -loglevel error -i c1.mp4 -i c2.mp4 -i c3.mp4 -i c4.mp4 -i c5.mp4 -filter_complex \
+            "[0][1]xfade=transition=fade:duration=0.5:offset=2.5[a];[a][2]xfade=transition=fade:duration=0.5:offset=5[b];[b][3]xfade=transition=fade:duration=0.5:offset=7.5[c];[c][4]xfade=transition=fade:duration=0.5:offset=10[v]" \
+            -map "[v]" -c:v libx264 -crf 26 -pix_fmt yuv420p out.mp4
+          cd $GITHUB_WORKSPACE && mkdir -p previews && cp /tmp/t/out.mp4 previews/free-3d-test.mp4 && bash scripts/sheet.sh /tmp/t/out.mp4 previews/free-3d-test.jpg
+          git config user.name 'ai-youtube-team[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add previews && git commit -qm "free 3D-look test [skip ci]" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
