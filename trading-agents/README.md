@@ -33,7 +33,27 @@ Two agents that trade your **Trade W demo account** automatically every weekday.
 
 Change any of these in **`config.yaml`**.
 
-## Setup (one time, about 20 minutes)
+## Setup without a PC: GitHub Actions (phone only)
+
+The agents run on GitHub's free Windows computers, Mon–Fri, in two runs: 13:25–17:40 and 17:25–21:45 IST. Open trades keep their stop-loss and take-profit between runs.
+
+1. **Get the MT5 demo login.** In the Trade W app, go to **Account → MT4/MT5 Trading → Activate**, pick **MT5** and **Demo**. Note the login number, password and server name.
+2. **Add 3 secrets on GitHub.** Open github.com/sameershaik234/Sameer in your phone browser (use "Desktop site" if menus are hidden). Go to **Settings → Secrets and variables → Actions → New repository secret** and add:
+   - `MT5_LOGIN`: your demo login number
+   - `MT5_PASSWORD`: your demo password
+   - `MT5_SERVER`: the server name exactly as Trade W shows it
+
+   Secrets are encrypted and hidden from logs. Never paste them in chat.
+3. **Test the connection (no orders).** Go to **Actions → trading-agents → Run workflow**, choose mode `check`, and press **Run**. After about 5 minutes, open the run. The summary shows your demo balance and a research note for each symbol.
+4. If the check works, the agents run automatically every weekday from then on.
+   - Daily reports are saved in `trading-agents/reports/`.
+   - The trade list is in `trading-agents/journal/trades.csv`.
+   - To pause, go to **Actions → trading-agents → ⋯ → Disable workflow**.
+
+> Note: your repo is public, so the reports and trade list are public too. They contain
+> demo trades and balances, not your login or password.
+
+## Setup on a Windows PC (alternative)
 
 You need a **Windows PC or laptop**. The MetaTrader 5 Python connection only works on Windows.
 
