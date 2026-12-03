@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<title>Gerald Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a top-down studio floor. Seven rooms laid out in pipeline order, a hallway strip
+   showing the video moving between them, then the output shelf (latest Shorts) and the clock. */
+:root{
+  --floor:#E6ECF1; --tile:#DCE4EA; --room:#FFFFFF; --wall:#C9D4DD; --ink:#1D2A35; --muted:#5D6E7C;
+  --gerald:#D9661F; --gerald-soft:#FBE3D2; --bow:#23935A; --bow-soft:#D6F1E2; --fail:#C8372D; --fail-soft:#F8DCD9;
+  --wait:#8A97A3; --wait-soft:#EBEFF2; --screen:#22313E; --glow:#7FD3FF;
+  --display:"Fredoka","Trebuchet MS",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --floor:#121A22; --tile:#17212B; --room:#1D2934; --wall:#2C3B48; --ink:#E6EDF3; --muted:#93A4B3;
+  --gerald:#F08A45; --gerald-soft:#3A2618; --bow:#3CC47F; --bow-soft:#173226; --fail:#F06A5F; --fail-soft:#3A1C1A;
+  --wait:#7D8B97; --wait-soft:#222E39; --screen:#0B1218; --glow:#7FD3FF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --floor:#121A22; --tile:#17212B; --room:#1D2934; --wall:#2C3B48; --ink:#E6EDF3; --muted:#93A4B3;
+  --gerald:#F08A45; --gerald-soft:#3A2618; --bow:#3CC47F; --bow-soft:#173226; --fail:#F06A5F; --fail-soft:#3A1C1A;
+  --wait:#7D8B97; --wait-soft:#222E39; --screen:#0B1218; --glow:#7FD3FF; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--floor);color:var(--ink);font:15px/1.5 var(--body);
+  background-image:linear-gradient(var(--tile) 1px,transparent 1px),linear-gradient(90deg,var(--tile) 1px,transparent 1px);background-size:32px 32px}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font:700 clamp(26px,4vw,36px)/1.1 var(--display);margin:0;letter-spacing:.2px;text-wrap:balance}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.live{display:inline-flex;align-items:center;gap:8px;background:var(--room);border:1px solid var(--wall);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--wait)}
+.live.on .dot{background:var(--bow);box-shadow:0 0 0 0 var(--bow);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bow) 60%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+
+.runbar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;background:var(--room);border:1px solid var(--wall);border-radius:14px;padding:12px 16px}
+.runbar b{font:600 18px var(--display)}
+.runbar .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;display:block}
+.runbar .v{font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums}
+.runbar a{margin-left:auto}
+a{color:var(--gerald);font-weight:600}
+.btn{display:inline-block;text-decoration:none;background:var(--gerald);color:#fff;border-radius:10px;padding:8px 14px;font-size:14px}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+
+.floor{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative}
+@media (max-width:900px){.floor{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:440px){.floor{grid-template-columns:minmax(0,1fr)}}
+.room{background:var(--room);border:2px solid var(--wall);border-radius:16px;padding:14px;display:grid;gap:10px;position:relative;min-width:0;transition:border-color .3s}
+.room.working{border-color:var(--gerald)}
+.room.done{border-color:color-mix(in srgb,var(--bow) 55%,var(--wall))}
+.room.failed{border-color:var(--fail)}
+.room .num{position:absolute;top:10px;right:12px;font:600 12px var(--mono);color:var(--muted)}
+.scene{height:118px;border-radius:10px;background:var(--wait-soft);position:relative;overflow:hidden}
+.room.working .scene{background:var(--gerald-soft)}
+.room.done .scene{background:var(--bow-soft)}
+.room.failed .scene{background:var(--fail-soft)}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.bot{transform-origin:60px 110px}
+.room.working .bot{animation:bob .9s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.monitor-screen{fill:var(--screen)}
+.room.working .monitor-screen{fill:var(--screen);animation:flick 1.4s steps(2) infinite}
+@keyframes flick{50%{opacity:.8}}
+.codeline{fill:var(--glow);opacity:.0}
+.room.working .codeline{opacity:.9;animation:type 1.6s linear infinite}
+.room.working .codeline:nth-of-type(2){animation-delay:.4s}
+.room.working .codeline:nth-of-type(3){animation-delay:.8s}
+@keyframes type{0%{transform:scaleX(.1)}100%{transform:scaleX(1)}}
+.zzz{font:600 14px var(--display);fill:var(--muted);opacity:0}
+.room.waiting .zzz,.room.idle .zzz{opacity:.8;animation:zz 3s ease-in-out infinite}
+@keyframes zz{50%{transform:translateY(-4px)}}
+.room h3{margin:0;font:600 18px/1.2 var(--display)}
+.room .job{margin:0;color:var(--muted);font-size:13px;min-height:2.6em}
+.chip{justify-self:start;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--wait-soft);color:var(--muted)}
+.chip.working{background:var(--gerald-soft);color:var(--gerald)}
+.chip.done{background:var(--bow-soft);color:var(--bow)}
+.chip.failed{background:var(--fail-soft);color:var(--fail)}
+.chip .t{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
+.chip.working::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:ping2 1s infinite alternate}
+@keyframes ping2{to{opacity:.3}}
+
+.lower{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
+@media (max-width:900px){.lower{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--room);border:1px solid var(--wall);border-radius:16px;padding:16px;min-width:0}
+.panel h2{margin:0 0 10px;font:600 20px var(--display)}
+.shelf{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.shelf li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:12px;background:var(--floor)}
+.shelf .title{font-weight:600;overflow-wrap:anywhere}
+.shelf .meta{color:var(--muted);font-size:12px;font-family:var(--mono)}
+.shelf .why{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.clock{display:grid;gap:8px}
+.slot{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--floor);font-variant-numeric:tabular-nums}
+.slot.next{outline:2px solid var(--gerald)}
+.slot span:last-child{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.note{color:var(--muted);font-size:12px;margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--gerald-soft)"/><g fill="var(--gerald)"><ellipse cx="18" cy="26" rx="7" ry="13" transform="rotate(-30 18 26)"/><ellipse cx="32" cy="20" rx="7" ry="14"/><ellipse cx="46" cy="26" rx="7" ry="13" transform="rotate(30 46 26)"/></g><ellipse cx="32" cy="38" rx="13" ry="14" fill="#7A4A2A"/><circle cx="27" cy="33" r="4" fill="#fff"/><circle cx="37" cy="33" r="4" fill="#fff"/><circle cx="27" cy="34" r="2" fill="#1D2A35"/><circle cx="37" cy="34" r="2" fill="#1D2A35"/><path d="M30 38h4l-2 4z" fill="#F2B233"/><path d="M26 47l6 3 6-3-6-2z" fill="var(--bow)"/></svg>
+      <div><h1>Gerald Studio</h1><p>Seven AI agents making three Gerald the Turkey Shorts a day</p></div>
+    </div>
+    <span class="live" id="live"><span class="dot"></span><span id="liveText">Loading…</span></span>
+  </header>
+
+  <section class="runbar" aria-label="Current run">
+    <div><span class="k">Now</span><b id="runState">–</b></div>
+    <div><span class="k">Run</span><span class="v" id="runNo">–</span></div>
+    <div><span class="k">Started</span><span class="v" id="runStart">–</span></div>
+    <div><span class="k">Time on it</span><span class="v" id="runDur">–</span></div>
+    <a class="btn" id="runLink" href="https://github.com/sameershaik234/Sameer/actions" target="_blank" rel="noopener">Watch the live log</a>
+  </section>
+
+  <section class="floor" id="floor" aria-label="Agent rooms"></section>
+
+  <section class="lower">
+    <div class="panel">
+      <h2>Latest Shorts</h2>
+      <ul class="shelf" id="shelf"></ul>
+    </div>
+    <div class="panel">
+      <h2>Studio clock</h2>
+      <div class="clock" id="clock"></div>
+      <p class="note">Times in India (IST). The manager's daily report arrives as a GitHub issue.</p>
+    </div>
+  </section>
+</div>
+
+<script id="snapshot" type="application/json">{"at": "2026-12-03T07:18:18Z", "run": {"id": 47053078739, "run_number": 13, "status": "completed", "conclusion": "success", "created_at": "2026-12-03T06:50:07Z", "updated_at": "2026-12-03T07:18:18Z", "html_url": "https://github.com/sameershaik234/Sameer/actions/runs/47053078739", "steps": [{"name": "Set up job", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T06:50:12Z", "completed_at": "2026-12-03T06:50:13Z"}, {"name": "Run actions/checkout@v4", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T06:50:13Z", "completed_at": "2026-12-03T06:50:15Z"}, {"name": "Run actions/setup-node@v4", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T06:50:15Z", "completed_at": "2026-12-03T06:50:15Z"}, {"name": "Run actions/setup-python@v5", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T06:50:15Z", "completed_at": "2026-12-03T06:50:16Z"}, {"name": "Run actions/cache@v4", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T06:50:16Z", "completed_at": "2026-12-03T06:50:20Z"}, {"name": "Install tools (Claude Code, ffmpeg, TTS, yt-video animation skill)", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T06:50:20Z", "completed_at": "2026-12-03T06:51:13Z"}, {"name": "Agent 1 - Research trending stories", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T06:51:13Z", "completed_at": "2026-12-03T06:53:15Z"}, {"name": "Agent 2 - Script writer", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T06:53:15Z", "completed_at": "2026-12-03T06:54:08Z"}, {"name": "Agent 4 - Voice (narration + word timing)", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T06:54:08Z", "completed_at": "2026-12-03T06:54:32Z"}, {"name": "Agent 3 - Animation, 3D-style motion graphics and effects", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T06:54:32Z", "completed_at": "2026-12-03T07:10:59Z"}, {"name": "Agent 4 - Music bed (original, synthesised) mixed under the voice", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T07:10:59Z", "completed_at": "2026-12-03T07:11:02Z"}, {"name": "Agent 5 - Quality check (one automatic fix round)", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T07:11:02Z", "completed_at": "2026-12-03T07:18:10Z"}, {"name": "Agent 6 - Upload to YouTube", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T07:18:10Z", "completed_at": "2026-12-03T07:18:11Z"}, {"name": "Save run to team memory", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T07:18:11Z", "completed_at": "2026-12-03T07:18:15Z"}, {"name": "Run actions/upload-artifact@v4", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T07:18:15Z", "completed_at": "2026-12-03T07:18:17Z"}, {"name": "Post Run actions/cache@v4", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T07:18:17Z", "completed_at": "2026-12-03T07:18:17Z"}, {"name": "Post Run actions/setup-python@v5", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T07:18:17Z", "completed_at": "2026-12-03T07:18:17Z"}, {"name": "Post Run actions/setup-node@v4", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T07:18:17Z", "completed_at": "2026-12-03T07:18:17Z"}, {"name": "Post Run actions/checkout@v4", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T07:18:17Z", "completed_at": "2026-12-03T07:18:18Z"}, {"name": "Complete job", "status": "completed", "conclusion": "success", "started_at": "2026-12-03T07:18:18Z", "completed_at": "2026-12-03T07:18:18Z"}]}, "report": {"status": "completed", "conclusion": "success", "created_at": "2026-12-02T13:58:57Z"}, "videos": "finished_at,topic,format,why_now,title,qa_score,qa_pass,upload_status,video_id,youtube_url,reason,run_url\n2026-11-30T08:24,,,,,,,not_uploaded,,,stopped before a topic was chosen (see run log),https://github.com/sameershaik234/Sameer/actions/runs/46381200397\n2026-11-30T22:59,Scientists solved the century-old mystery of why ice is so slippery,,\"Today's Google News item (30 Nov 2026): 'Why is ice so slippery? Scientists may have solved a 100-year-old mystery' (Tech Explorist), reporting a Physical Review Letters study published 18 Nov 2026.\",Why Ice Is So Slippery: The Hidden Film Scientists Found,6,False,not_uploaded,,,\"QA agent: Burned-in caption at ~24-25s reads 'study matched airy eight' instead of 'study matched eighty-eight' (public/words.json contains 'airy' and 'eight'); garbled, incorrect on-screen text on the key evidence line.; Closing callback headline 'ICE THAT NEVER MELTS' fades in on top of the ice slab and yel\",https://github.com/sameershaik234/Sameer/actions/runs/46527423606\n2026-12-01T05:28,Hera's first close-up images show the stadium-sized crater NASA's DART spacecraft left on asteroid moonlet Dimorphos,,\"Today's Google News item 'Hera Spots Stadium-Sized Crater on Asteroid Moonlet Dimorphos' (Sci.News, 1 Dec 2026), backed by the ESA/BBC/Science coverage of Hera's arrival at the crash site on 25 Nov 20\",The DART crater is almost as wide as Dimorphos itself,8,True,skipped,,,upload skipped: YouTube secrets missing,https://github.com/sameershaik234/Sameer/actions/runs/46581387214\n2026-12-01T22:21,\"NASA's Terra satellite takes its final science data today, December 1, 2026, after nearly 27 years watching Earth.\",,\"Today's Google News item (1 Dec 2026): 'After 27 Years, One Of NASA's Most Important Earth Observation Satellites Will Retire On December 1' (IFLScience), confirmed by NASA's own announcement 'NASA's \",NASA's Terra Retires After 27 Years — It Gave Us The Blue Marble,8,True,skipped,,,upload skipped: YouTube secrets missing,https://github.com/sameershaik234/Sameer/actions/runs/46754726299\n2026-12-02T07:31,Astronomers found an invisible object of about 2.2 solar masses orbiting a red giant in the system J0008+0128 — sitting in the mass gap between neutron stars and black holes.,,\"Today's Google News item (2 Dec 2026): 'Oddball: the immense neutron star refusing to collapse into a black hole' (The Hindu), reporting the November 2026 Science Advances study, also covered by Scien\",An Invisible Object Weighs 2.2 Suns. Scientists Can't Classify It.,4,False,not_uploaded,,,\"QA agent: still_6.jpg: the 'supermassive' label is only half-drawn - glyphs are sliced horizontally and unreadable (garbled text) during 'It's likely a supermassive neutron'.; still_5.jpg: all three mass-gap cards are empty, unlabelled rectangles during 'Because of this, it lands in' - the visual conveys no i\",https://github.com/sameershaik234/Sameer/actions/runs/46827890479\n2026-12-02T13:02,\"The Geminids meteor shower: the year's most reliable shower comes from a 5-km asteroid, not a comet, and peaks overnight on December 13-14, 2026.\",,\"Today's Google News item (1 Dec 2026): 'Geminid meteor shower and a Super Cold Moon: Astronomical events for December'; NASA published 'What's Up: December 2026 Skywatching Tips' on 1 Dec 2026, and th\",\"Geminids 2026: A Rocky Asteroid, Not a Comet, Makes the Meteors\",8,True,skipped,,,upload skipped: YouTube secrets missing,https://github.com/sameershaik234/Sameer/actions/runs/46884057381\n2026-12-02T16:24,Gaia's new data release revealed 23 dormant black holes — 26 in total — by watching companion stars wobble around seemingly empty space.,,\"trends.json contained no usable trending items (YouTube secrets missing; Google News HTTP 429), so the peg is today's live news: ESA released Gaia Data Release 4 on 2 Dec 2026 and announced 23 new dor\",Gaia Found 23 Dormant Black Holes by Watching Stars Wobble,8,True,skipped,,,upload skipped: YouTube secrets missing,https://github.com/sameershaik234/Sameer/actions/runs/46919934669\n2026-12-02T17:30,\"Webb's Cartwheel Galaxy: a galaxy collision 400 million years ago made two expanding rings, and the outer ring is still forming new stars.\",,\"Today's Google News item (2 Dec 2026): 'James Webb telescope reveals new star formation in galaxy 500 mn light years away' (Inshorts), with a same-day NewsBytes report on Webb's Cartwheel Galaxy image\",Webb Sees New Stars in the Cartwheel Galaxy's Expanding Ring,8,True,uploaded,d97f1cP4C9E,https://youtube.com/shorts/d97f1cP4C9E,,https://github.com/sameershaik234/Sameer/actions/runs/46931205744\n2026-12-02T18:05,\"Free Fire x Ben 10 'Hero Time' crossover is now live in India, bringing Omnitrix-inspired looks and free mission rewards.\",,\"Today's trending YouTube (IN) has several Free Fire items: Tonde Gamer's 'Ben 10 x Free Fire is Finally Here' (605K views, 2 Dec), Total Gaming's 'WELCOME HOME FREE FIRE INDIA' (1.93M views, 2 Dec) an\",Ben 10 x Free Fire Hero Time: Free Gwen Bundle and Look Changer,8,True,uploaded,UX1O77jP1sU,https://youtube.com/shorts/UX1O77jP1sU,,https://github.com/sameershaik234/Sameer/actions/runs/46934007100\n2026-12-03T04:14,\"GTA 6's 'physical' box contains a download code, not a disc — yet it became 2026's best-selling physical game in the US.\",myth-vs-fact,\"Today's Google News item (3 Dec 2026): 'GTA6's disc-less release raises questions over gaming's environmental impact' (Engineering and Technology Magazine), reinforced by GamesRadar's 2 Dec 2026 repor\",Alfa Bought 'Physical' GTA 6... Got 1 Code 🎮,,,not_uploaded,,,,https://github.com/sameershaik234/Sameer/actions/runs/47025686177\n2026-12-03T05:25,Gerald watches the 2026 chess world championship and tries to become a grandmaster in one afternoon.,gerald-learns,\"Today's trending YouTube (IN): ChessBase India's 'Gukesh vs Sindarov | Game 7 | Salesforce FIDE World Championship 2026' (2.8M views, 2 Dec 2026), plus today's news: ChessBase/Sportstar and Hindustan \",Gerald Laughed at a Pawn. It Became a Queen ♟️🦃,,,not_uploaded,,,,https://github.com/sameershaik234/Sameer/actions/runs/47037441948\n2026-12-03T06:49,Gerald declares war on the freezing December night to see the 2026 'Cold Moon' supermoon — the biggest full moon of the year — and loses every round to the cold.,gerald-vs,\"Today's news (1 Dec 2026) 'Geminid meteor shower and a Super Cold Moon: Astronomical events for December', plus BBC Sky at Night (2 Dec 2026) and Royal Observatory Greenwich (26 Nov 2026) on the 24 De\",\"Gerald vs the Cold Moon: 9 Scarves, Zero Wins 🥶🦃\",,,not_uploaded,,,,https://github.com/sameershaik234/Sameer/actions/runs/47042579596\n2026-12-03T07:18,India's peak December wedding season: Gerald the Turkey tries to be the ultimate wedding guest across all 7 auspicious December dates.,gerald-tries,\"Today's trending YouTube (IN) is full of wedding music - 'बारात लेके | Barat Leke' (1.46M views, 1 Dec), 'Gawanawa Na Jaib Re' Bhojpuri lagna geet (736K, 2 Dec) and 'हवेली पे' (1.32M, 1 Dec) - while M\",Gerald Tried All 7 December Weddings 🦃💍,8,True,uploaded,7cw6ORTSrjE,https://youtube.com/shorts/7cw6ORTSrjE,,https://github.com/sameershaik234/Sameer/actions/runs/47053078739\n"}</script>
+<script>
+const REPO="sameershaik234/Sameer", BRANCH="youtube-ai-team", API="https://api.github.com/repos/"+REPO;
+const AGENTS=[
+  {n:1,key:["Agent 1"],name:"Researcher",job:"Reads today's trending YouTube and news, picks Gerald's story"},
+  {n:2,key:["Agent 2"],name:"Script writer",job:"Writes the 35-second script, title and hashtags"},
+  {n:4,key:["Agent 4 - Voice"],name:"Voice actor",job:"Records the narration with word timing"},
+  {n:3,key:["Agent 3"],name:"Animator",job:"Draws Gerald, scenes, captions and effects"},
+  {n:4,key:["Agent 4 - Music"],name:"Composer",job:"Writes original music and mixes it under the voice"},
+  {n:5,key:["Agent 5"],name:"Quality checker",job:"Checks size, sound, frames, facts and policy"},
+  {n:6,key:["Agent 6"],name:"Uploader",job:"Publishes the Short to YouTube"},
+  {n:7,key:[],name:"Manager",job:"Reads the stats every night and writes your report"},
+];
+const ICON={ // a prop on each desk, drawn with simple shapes
+  1:'<circle cx="150" cy="52" r="11" fill="none" stroke="var(--muted)" stroke-width="4"/><path d="M158 60l10 10" stroke="var(--muted)" stroke-width="5" stroke-linecap="round"/>',
+  2:'<rect x="140" y="40" width="26" height="32" rx="3" fill="var(--room)" stroke="var(--muted)" stroke-width="2"/><path d="M145 49h16M145 56h16M145 63h10" stroke="var(--muted)" stroke-width="2"/>',
+  4:'<rect x="147" y="36" width="12" height="22" rx="6" fill="var(--muted)"/><path d="M141 52a12 12 0 0 0 24 0M153 64v8" stroke="var(--muted)" stroke-width="3" fill="none"/>',
+  3:'<path d="M138 70l12-30 12 30z" fill="var(--gerald)"/><circle cx="158" cy="44" r="7" fill="var(--bow)"/>',
+  5:'<circle cx="152" cy="55" r="15" fill="var(--bow)"/><path d="M145 55l5 5 10-11" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
+  6:'<rect x="136" y="42" width="34" height="24" rx="7" fill="#E0322B"/><path d="M149 48v12l10-6z" fill="#fff"/>',
+  7:'<rect x="138" y="44" width="8" height="24" fill="var(--bow)"/><rect x="150" y="36" width="8" height="32" fill="var(--gerald)"/><rect x="162" y="50" width="8" height="18" fill="var(--muted)"/>',
+};
+function scene(a){
+  const hue = a.n===7?"var(--gerald)":"var(--glow)";
+  return `<svg viewBox="0 0 200 118" aria-hidden="true">
+    <rect x="0" y="92" width="200" height="26" fill="var(--wall)" opacity=".5"/>
+    <rect x="40" y="30" width="62" height="40" rx="5" fill="var(--wall)"/>
+    <rect class="monitor-screen" x="44" y="34" width="54" height="32" rx="3"/>
+    <rect class="codeline" x="49" y="40" width="40" height="3" rx="1.5" style="transform-origin:49px 41px"/>
+    <rect class="codeline" x="49" y="48" width="30" height="3" rx="1.5" style="transform-origin:49px 49px"/>
+    <rect class="codeline" x="49" y="56" width="36" height="3" rx="1.5" style="transform-origin:49px 57px"/>
+    <rect x="66" y="70" width="10" height="10" fill="var(--wall)"/>
+    <rect x="20" y="80" width="160" height="8" rx="3" fill="var(--wall)"/>
+    <g class="bot">
+      <rect x="54" y="86" width="34" height="26" rx="12" fill="${hue}" opacity=".9"/>
+      <circle cx="71" cy="80" r="13" fill="var(--room)" stroke="var(--ink)" stroke-width="2"/>
+      <circle cx="66" cy="79" r="2.2" fill="var(--ink)"/><circle cx="76" cy="79" r="2.2" fill="var(--ink)"/>
+      <path d="M58 76a13 13 0 0 1 26 0" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+    </g>
+    ${ICON[a.n]||""}
+    <text class="zzz" x="92" y="74">z z</text>
+  </svg>`;
+}
+const LABEL={working:"Working",done:"Done",failed:"Stopped",skipped:"Skipped",waiting:"Waiting",idle:"Off duty"};
+const floor=document.getElementById("floor");
+floor.innerHTML=AGENTS.map((a,i)=>`<article class="room idle" id="room${i}">
+  <span class="num">Agent ${a.n}</span>
+  <div class="scene">${scene(a)}</div>
+  <h3>${a.name}</h3><p class="job">${a.job}</p>
+  <span class="chip" id="chip${i}"><span class="l">Off duty</span> <span class="t"></span></span></article>`).join("");
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ist=d=>new Date(d).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",day:"numeric",month:"short",hour12:true});
+const dur=ms=>{if(!(ms>0))return"–";const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m ${String(s).padStart(2,"0")}s`};
+
+function stepState(s){
+  if(!s) return "waiting";
+  if(s.status==="in_progress") return "working";
+  if(s.status!=="completed") return "waiting";
+  return s.conclusion==="success"?"done":s.conclusion==="skipped"?"skipped":"failed";
+}
+let RUN=null;
+function render(run, report){
+  RUN=run;
+  const steps=(run&&run.steps)||[];
+  const active=run&&run.status!=="completed";
+  AGENTS.forEach((a,i)=>{
+    let st="idle", t="";
+    if(a.n===7){
+      if(report){ st = report.status!=="completed"?"working":(report.conclusion==="success"?"done":"failed"); t = report.created_at?ist(report.created_at):""; }
+    } else if(run){
+      const s=steps.find(x=>a.key.some(k=>x.name.startsWith(k)));
+      st=stepState(s);
+      if(!active && st==="waiting") st="idle";
+      if(s&&s.started_at) t = st==="working" ? dur(Date.now()-new Date(s.started_at)) : (s.completed_at?dur(new Date(s.completed_at)-new Date(s.started_at)):"");
+    }
+    $("room"+i).className="room "+st;
+    const c=$("chip"+i); c.className="chip "+st; c.querySelector(".l").textContent=LABEL[st]; c.querySelector(".t").textContent=t;
+  });
+  if(run){
+    const cur=steps.find(s=>s.status==="in_progress");
+    const a=cur&&AGENTS.find(a=>a.key.some(k=>cur.name.startsWith(k)));
+    $("runState").textContent = active ? (a?`${a.name} is working`:"Getting ready") : run.conclusion==="success"?"Last run finished":"Last run stopped";
+    $("runNo").textContent="#"+run.run_number;
+    $("runStart").textContent=ist(run.created_at);
+    $("runDur").textContent=dur((active?Date.now():new Date(run.updated_at))-new Date(run.created_at));
+    $("runLink").href=run.html_url;
+  }
+}
+function parseCSV(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}if(f||r.length){r.push(f);rows.push(r)}const h=rows.shift()||[];return rows.filter(x=>x.length>1).map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]||""])))}
+function shelf(csv){
+  const rows=parseCSV(csv).reverse().slice(0,8);
+  $("shelf").innerHTML=rows.map(r=>{
+    const up=r.upload_status==="uploaded";
+    const chip=up?'<span class="chip done">On YouTube</span>':'<span class="chip failed">Not posted</span>';
+    const link=up&&/^https:\/\//.test(r.youtube_url)?`<a href="${esc(r.youtube_url)}" target="_blank" rel="noopener">Watch</a>`:(/^https:\/\//.test(r.run_url)?`<a href="${esc(r.run_url)}" target="_blank" rel="noopener">Log</a>`:"");
+    const why=up?(r.qa_score?`Quality score ${esc(r.qa_score)}/10`:""):esc((r.reason||"").slice(0,140));
+    return `<li>${chip}<div><div class="title">${esc(r.title||r.topic||"No topic chosen")}</div><div class="meta">${esc(r.finished_at.replace("T"," "))} UTC</div>${why?`<div class="why">${why}</div>`:""}</div>${link}</li>`;
+  }).join("")||"<li>No videos yet.</li>";
+}
+function clock(){
+  const slots=[["Short #1","03:47"],["Short #2","09:17"],["Short #3","14:47"],["Manager's report","16:23"]];
+  const now=new Date(); let best=null;
+  const list=slots.map(([n,u])=>{const [h,m]=u.split(":").map(Number);let d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate(),h,m));if(d<now)d=new Date(d.getTime()+864e5);if(!best||d<best.d)best={n,d};return {n,d}});
+  $("clock").innerHTML=list.sort((a,b)=>a.d-b.d).map(s=>`<div class="slot${s===best?" next":""}"><span>${s.n}</span><span>${s.d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true})} · in ${dur(s.d-now).replace(/ \d+s$/,"")}</span></div>`).join("");
+}
+function setLive(on,text){$("live").classList.toggle("on",on);$("liveText").textContent=text}
+
+const SNAP=JSON.parse(document.getElementById("snapshot").textContent||"{}");
+let lastOk=0, report=SNAP.report||null, reportAt=0;
+async function j(u){const r=await fetch(u,{headers:{Accept:"application/vnd.github+json"}});if(!r.ok)throw new Error(r.status);return r.json()}
+async function poll(){
+  try{
+    const runs=await j(API+"/actions/workflows/team.yml/runs?per_page=1");
+    const run=runs.workflow_runs[0];
+    const jobs=await j(API+"/actions/runs/"+run.id+"/jobs");
+    run.steps=(jobs.jobs[0]||{}).steps||[];
+    if(Date.now()-reportAt>30*60e3){try{report=(await j(API+"/actions/workflows/report.yml/runs?per_page=1")).workflow_runs[0];reportAt=Date.now()}catch(e){}}
+    render(run,report); lastOk=Date.now(); setLive(true,"Live");
+    fetch(`https://raw.githubusercontent.com/${REPO}/${BRANCH}/state/videos.csv?t=${Date.now()}`).then(r=>r.ok?r.text():Promise.reject()).then(shelf).catch(()=>{});
+    setTimeout(poll, run.status==="completed"?300e3:90e3);
+  }catch(e){
+    if(!lastOk){ if(SNAP.run){render(SNAP.run,report); if(SNAP.videos)shelf(SNAP.videos);} setLive(false, SNAP.at?("Snapshot from "+ist(SNAP.at)+" · tap Watch the live log for now"):"Can't reach GitHub right now"); }
+    else setLive(false,"Reconnecting…");
+    setTimeout(poll, 180e3);
+  }
+}
+if(SNAP.run){render(SNAP.run,report); if(SNAP.videos)shelf(SNAP.videos);}
+clock(); setInterval(()=>{clock(); if(RUN&&RUN.status!=="completed")render(RUN,report)},1000);
+poll();
+</script>
