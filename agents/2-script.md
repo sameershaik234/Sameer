@@ -23,7 +23,9 @@ Use the `format` from topic.json (see Formats in channel.md); its structure must
 {"title": "follow the Title rules in channel.md (under 50 chars); honest, specific, no ALL CAPS",
  "description": "2-4 honest sentences on what the video explains",
  "hashtags": ["3-6 tags without #, include Shorts"],
- "category_id": "27"}
+ "category_id": "27",
+ "thumb_text": "2-4 PUNCHY words for the thumbnail (max 20 characters): the joke or the surprise, with the story's number if it has one, e.g. 9 SCARVES?! or SOLD FOR 0 RUPEES. Not a copy of the title.",
+ "thumb_pose": "Gerald's pose on the thumbnail: panic, shock, proud, celebrate, dance, sleep, run, fall or wave (the one that matches the joke)"}
 ```
 category_id: 27 Education, 28 Science & Technology, 25 News & Politics, 24 Entertainment, 17 Sports, 22 People & Blogs — pick the closest.
 

@@ -15,6 +15,7 @@ ap.add_argument("--file", required=True)
 ap.add_argument("--metadata", required=True)
 ap.add_argument("--privacy", default="public", choices=["private", "unlisted", "public"])
 ap.add_argument("--language", default="en")
+ap.add_argument("--thumbnail", default="")
 a = ap.parse_args()
 result_path = os.path.join(os.path.dirname(os.path.abspath(a.metadata)), "youtube_result.json")
 
@@ -56,4 +57,19 @@ except urllib.error.HTTPError as e:
     record("failed", stage="upload", error=(str(e) + " " + e.read().decode()[:400])[:600])
 except Exception as e:
     record("failed", stage="upload", error=str(e)[:500])
-record("uploaded", video_id=vid, url="https://youtube.com/shorts/" + vid, privacy=a.privacy, title=title)
+# custom thumbnail (needs a phone-verified channel; a failure here never fails the upload)
+thumb = "none"
+if a.thumbnail and os.path.exists(a.thumbnail) and vid:
+    try:
+        req = urllib.request.Request("https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=" + vid,
+                                     data=open(a.thumbnail, "rb").read(), method="POST",
+                                     headers={"Authorization": "Bearer " + token, "Content-Type": "image/jpeg"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            r.read()
+        thumb = "set"
+    except urllib.error.HTTPError as e:
+        thumb = "failed: %s %s" % (e.code, e.read().decode()[:300].replace("\n", " "))
+    except Exception as e:
+        thumb = "failed: " + str(e)[:300]
+    print("THUMBNAIL:", thumb)
+record("uploaded", video_id=vid, url="https://youtube.com/shorts/" + vid, privacy=a.privacy, title=title, thumbnail=thumb)
