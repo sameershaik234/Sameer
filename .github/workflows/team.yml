@@ -135,7 +135,7 @@ jobs:
           timeout 1800 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final
 
       - name: Agent 4 - Music bed (original, synthesised) mixed under the voice
-        run: python3 scripts/music.py $PROJ/videos/daily/out/final.mp4 $WORK/final.mp4 ${{ github.run_id }}
+        run: python3 scripts/music.py $PROJ/videos/daily/out/final.mp4 $WORK/final.mp4 ${{ github.run_id }} $(python3 -c "import json;print(json.load(open('$PROJ/metadata.json')).get('music_style',''))" 2>/dev/null)
 
       - name: Agent 5 - Quality check (one automatic fix round)
         id: qa
@@ -163,7 +163,7 @@ jobs:
           PY
           AGENT_TIMEOUT=1800 bash $GITHUB_WORKSPACE/scripts/agent.sh $WORK/visuals.md || true
           timeout 1800 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final
-          python3 $GITHUB_WORKSPACE/scripts/music.py videos/daily/out/final.mp4 $WORK/final.mp4 ${{ github.run_id }}
+          python3 $GITHUB_WORKSPACE/scripts/music.py videos/daily/out/final.mp4 $WORK/final.mp4 ${{ github.run_id }} $(python3 -c "import json;print(json.load(open('$PROJ/metadata.json')).get('music_style',''))" 2>/dev/null)
           if review; then echo "pass=true" >> $GITHUB_OUTPUT; else echo "pass=false" >> $GITHUB_OUTPUT; fi
 
       - name: Agent 6 - Upload to YouTube
