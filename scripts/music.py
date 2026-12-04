@@ -16,7 +16,9 @@ import numpy as np, soundfile as sf
 src, dst = sys.argv[1], sys.argv[2]
 seed = sys.argv[3] if len(sys.argv) > 3 else "0"
 rnd = random.Random(seed)
-style = sys.argv[4] if len(sys.argv) > 4 else rnd.choice(["bouncy", "bouncy", "march", "sneaky", "party"])
+style = (sys.argv[4] if len(sys.argv) > 4 else "").strip().lower()
+if style not in ("bouncy", "march", "sneaky", "party"):
+    style = rnd.choice(["bouncy", "bouncy", "march", "sneaky", "party"])
 dur = float(json.loads(subprocess.check_output(
     ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", src]))["format"]["duration"]) + 0.5
 SR = 48000
