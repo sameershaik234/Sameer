@@ -3,6 +3,10 @@ name: ai-youtube-team
 # 1 Research -> 2 Script -> 4 Voice -> 3 Animation/FX -> 4 Music -> 5 QA (one auto-fix) -> 6 Upload. Agent 7 is report.yml.
 on:
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Make a video even if none is due right now'
+        default: 'true'
   schedule:
     # Video slots are 09:17, 14:47 and 20:17 IST. GitHub often delays or drops scheduled runs,
     # so the team wakes every 2 hours and the gate job makes any video that is due but missing.
@@ -35,7 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "go=true" >> $GITHUB_OUTPUT; exit 0; fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" != "false" ]; then echo "go=true" >> $GITHUB_OUTPUT; exit 0; fi
           BUSY=$(gh run list -R ${{ github.repository }} -w team.yml -s in_progress --json databaseId -q '[.[]|select(.databaseId!=${{ github.run_id }})]|length')
           python3 - "$BUSY" <<'PY'
           import csv, os, sys, datetime as dt
