@@ -134,8 +134,12 @@ jobs:
           test -f videos/daily/script.json && test -f videos/daily/timeline.json
           timeout 1800 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final
 
-      - name: Agent 4 - Music bed (original, synthesised) mixed under the voice
-        run: python3 scripts/music.py $PROJ/videos/daily/out/final.mp4 $WORK/final.mp4 ${{ github.run_id }} $(python3 -c "import json;print(json.load(open('$PROJ/metadata.json')).get('music_style',''))" 2>/dev/null)
+      - name: Agent 4 - Sound effects and music bed (original, synthesised) under the voice
+        run: |
+          # cartoon sound effects on the story's words (crash, boing, zip, ba-dum-tss...), then the music bed
+          python3 scripts/sfx.py $PROJ/videos/daily/out/final.mp4 $PROJ/videos/daily/timeline.json $WORK/with_sfx.mp4 ${{ github.run_id }} \
+            || cp $PROJ/videos/daily/out/final.mp4 $WORK/with_sfx.mp4
+          python3 scripts/music.py $WORK/with_sfx.mp4 $WORK/final.mp4 ${{ github.run_id }} $(python3 -c "import json;print(json.load(open('$PROJ/metadata.json')).get('music_style',''))" 2>/dev/null)
 
       - name: Agent 5 - Quality check (one automatic fix round)
         id: qa
@@ -163,7 +167,8 @@ jobs:
           PY
           AGENT_TIMEOUT=1800 bash $GITHUB_WORKSPACE/scripts/agent.sh $WORK/visuals.md || true
           timeout 1800 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final
-          python3 $GITHUB_WORKSPACE/scripts/music.py videos/daily/out/final.mp4 $WORK/final.mp4 ${{ github.run_id }} $(python3 -c "import json;print(json.load(open('$PROJ/metadata.json')).get('music_style',''))" 2>/dev/null)
+          python3 $GITHUB_WORKSPACE/scripts/sfx.py videos/daily/out/final.mp4 videos/daily/timeline.json $WORK/with_sfx.mp4 ${{ github.run_id }} || cp videos/daily/out/final.mp4 $WORK/with_sfx.mp4
+          python3 $GITHUB_WORKSPACE/scripts/music.py $WORK/with_sfx.mp4 $WORK/final.mp4 ${{ github.run_id }} $(python3 -c "import json;print(json.load(open('$PROJ/metadata.json')).get('music_style',''))" 2>/dev/null)
           if review; then echo "pass=true" >> $GITHUB_OUTPUT; else echo "pass=false" >> $GITHUB_OUTPUT; fi
 
       - name: Agent 6 - Upload to YouTube
