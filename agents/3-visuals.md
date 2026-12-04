@@ -6,8 +6,27 @@ Use the yt-video skill in `.claude/skills/yt-video` (read its SKILL.md first, th
 
 ## Look for this channel (read {{REPO}}/channel.md)
 Build a bright, funny cartoon story Short starring the channel mascot, GERALD THE TURKEY:
-- Draw Gerald from the reference {{REPO}}/branding/gerald.svg: reuse or embed that SVG as the base and animate its parts (eyes, brows, wings, tail feathers, legs). Keep him identical in every scene and every video, always with his green bow tie.
-- Gerald acts out the story: walking, running, flapping, jumping, falling over, carrying things, hiding. Exaggerated expressions per beat (panic, pride, shock, sheepish grin), squash and stretch, little bounces, sweat drops, motion lines, puffs of smoke.
+- Gerald is ALREADY ANIMATED for you: use the rig in `{{REPO}}/branding/gerald-kit.js`. Never draw your own Gerald and never use a static picture of him.
+  1. After `short.py init`, run `cp {{REPO}}/branding/gerald-kit.js videos/daily/` and load it in index.html right after kit.js: `<script src="gerald-kit.js"></script>`.
+  2. Create him once per scene: `const g1 = Gerald.create(K.$('sc-hook'));` (any positioned element).
+  3. In that scene's draw function call `g1.draw(t, {x, y, size, facing, action, mood, t0, talk: true, fx})` EVERY frame.
+     - `x, y` = his feet in page pixels; `size` = his height in px (700-1000 normally, 1400+ for a face close-up with y below the frame).
+     - `action`: idle, walk, run, jump, flap, panic, dance, fall, proud, shiver, wave, point, sleep, sheepish, spin, celebrate. `t0` = when it starts (use a cue: `K.cue('hook','snow')`).
+     - `mood`: worried, happy, shock, proud, sad, angry, sleepy.  `fx`: extra effects such as ['sweat'], ['stars'], ['hearts'], ['lines'], ['dust'], ['zzz'], ['sparkle'].
+     - Move him across the scene with `x: Gerald.move(t, [[t0, 200], [t1, 880]])` plus `action: 'walk'` or `'run'`; hops with `y: 1450 + Gerald.hop(t, ta, tb, 220)`.
+  4. MOTION RULES: Gerald is never still. Every scene has at least TWO different actions switched on cue words (for example walk in, then panic on the punchline word), and he changes mood on the joke. Use a different action mix in every scene. `talk: true` in every scene so his beak moves with the narration.
+  Example:
+  ```js
+  const g = Gerald.create(K.$('sc-hook'));
+  function hook(t, lt, sc) {
+    const hit = K.cue('hook', 'nine');
+    const walking = t < hit;
+    g.draw(t, { x: walking ? Gerald.move(t, [[sc.start, 160], [hit, 560]]) : 560, y: 1450, size: 900,
+                action: walking ? 'walk' : 'panic', mood: walking ? 'happy' : 'shock', t0: walking ? sc.start : hit, talk: true });
+  }
+  ```
+- Keep him identical in every scene and every video: the rig already has his look and his green bow tie.
+- Bring the world to life too: props that slide, bounce and pop in on cue words (springs from K.spring), background layers drifting at different speeds (parallax), snow/confetti/leaves falling from a seeded K.rng, objects that shake on impacts. Nothing on screen stays frozen for more than 1 second.
 - Bright, warm cartoon worlds that match the story (a cosy living room, a snowy street, a shop, a kitchen, a farm, a party), built from simple flat shapes with parallax depth: background, middle, foreground. Daytime colours, never dark or gloomy.
 - Every scene looks DIFFERENT from the one before: new place or new camera (wide shot, close-up on Gerald's face, from behind, from above), never the same layout twice in a row.
 - Gerald is BIG: at least 40% of the frame height in most scenes, plus at least one close-up where his face fills the frame.

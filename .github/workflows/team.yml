@@ -127,6 +127,7 @@ jobs:
           echo "STYLE=$STYLE" >> $GITHUB_ENV; echo "style: $STYLE"
           sed -e "s/STYLE_NAME/$STYLE/g" -e "s/QA_FEEDBACK//" $GITHUB_WORKSPACE/agents/3-visuals.md > $WORK/visuals.md
           AGENT_TIMEOUT=2400 bash $GITHUB_WORKSPACE/scripts/agent.sh $WORK/visuals.md || true
+          cp $GITHUB_WORKSPACE/branding/gerald-kit.js videos/daily/ 2>/dev/null || true
           test -f videos/daily/script.json && test -f videos/daily/timeline.json
           timeout 1800 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final
 
