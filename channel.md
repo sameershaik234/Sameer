@@ -23,13 +23,13 @@ The research, script and visuals agents follow this file. The owner may edit any
 - Goal: monetization (1,000 subscribers + 10M Shorts views in 90 days).
 
 ## Learnings
-- Research: channel is Gerald-only. Never pitch a new lane (gaming, science, 3D animals); use such news only as a peg — the video must still be a Gerald story.
-- Best video (3 Dec): "Gerald Found a 1-Metre Dino Track 🦃🦖", 718 views, 15 likes. Winning hook = concrete number + one real, checkable fact + same-day IN news peg. Peg each story to a fresh IN trend or today's news.
-- Worst real performer: "Gerald Tried All 7 December Weddings", 45 views. Calendar-only hook with no factual surprise; do not use season/date topics without a number or news hook.
-- "Gerald's Hatless Cricket Auction Disaster" got 1 view, but posted ~1h before stats capture — too new to judge. Re-check next report before concluding.
-- Legacy 2 Dec uploads still draw views: Ben 10 x Free Fire 470, Webb galaxy 157. Trends may come from gaming/space news; keep the story Gerald-only.
+- Research: Gerald-only. Never pitch gaming, science or 3D animals as a lane; use such news only as a peg — the video must still be a Gerald story.
+- Top: "Gerald Found a 1-Metre Dino Track 🦃🦖", 1,175 views and 11 likes after ~29h. Winning recipe = concrete number + one real, checkable fact + same-day IN news peg. Peg every story to today's news or a fresh IN trend.
+- "Gerald Tried a 1,000-Year Tardigrade Nap" got 225 views and 1 like. Number + fresh science news works even with a thin plot.
+- Worst aged performer: "Gerald Tried All 7 December Weddings", 90 views after ~33h. Calendar-only hook, no factual surprise. Never use season/date-only topics.
+- "Gerald's Hatless Cricket Auction Disaster" rose from 1 to 115 views; do not write off young videos. Still too new to judge: "10,000 km Mountain Was Dust" 30 views (~1h), "Faked the Aurora" 20 views (<1h). Re-check next report.
+- Legacy 2 Dec uploads still draw views: Ben 10 x Free Fire 553, Webb galaxy 169. Non-Gerald content earns views, but that lane stays paused; do not plan new ones.
 - Script: titles start with "Gerald", include a real number when it fits, stay under 50 characters, 1-2 emoji at the end.
-- Space uploads out. Two Gerald videos posted in the same minute got 8 views each; today's three were spaced 4h+ apart.
-- QA: write spoken numbers correctly in public/words.json ("eighty-eight" not "airy eight"); every on-screen label/card must be fully drawn, not half-cut or empty (caused QA 6 and QA 4 rejections).
-- Format rotation: last two uploads are gerald-learns then gerald-vs. Next must be gerald-tries, gerald-holiday or gerald-friends; friends max 1 in 4. Never repeat either of the last two.
-- Log a failure reason on every run: three 3 Dec runs had no QA score, no upload and no recorded reason. Earlier "YouTube secrets missing" skips were fixed by the team; uploads work again.
+- Format rotation: last two uploads are gerald-learns then gerald-friends. Next must be gerald-tries, gerald-vs or gerald-holiday; friends max 1 in 4. Never repeat either of the last two.
+- Space uploads 4h+ apart: two same-minute posts got 8 views each. Four uploads in 24h against a target of 3 did not hurt views.
+- QA and ops: write spoken numbers correctly in public/words.json ("eighty-eight" not "airy eight"); every on-screen label/card must be fully drawn, not half-cut or empty (caused QA 6 and QA 4 rejections). Log a failure reason on every run. Earlier "YouTube secrets missing" skips were fixed by the team; uploads work again.
