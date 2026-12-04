@@ -10,6 +10,9 @@ on:
   schedule:
     # Video slots are 09:17, 14:47 and 20:17 IST. GitHub often delays or drops scheduled runs,
     # so the team wakes every 2 hours and the gate job makes any video that is due but missing.
+    - cron: '52 3 * * *'
+    - cron: '22 9 * * *'
+    - cron: '52 14 * * *'
     - cron: '37 */2 * * *'
 permissions:
   contents: write
