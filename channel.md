@@ -24,11 +24,11 @@ The research, script and visuals agents follow this file. The owner may edit any
 
 ## Learnings
 - Research: Gerald-only. Never pitch gaming, science or 3D animals as a lane; use such news only as a peg — the video must still be a Gerald story.
-- Top: "Gerald Found a 1-Metre Dino Track 🦃🦖", 1,175 views and 11 likes after ~29h. Winning recipe = concrete number + one real, checkable fact + same-day IN news peg. Peg every story to today's news or a fresh IN trend.
-- "Gerald Tried a 1,000-Year Tardigrade Nap" got 225 views and 1 like. Number + fresh science news works even with a thin plot.
-- Worst aged performer: "Gerald Tried All 7 December Weddings", 90 views after ~33h. Calendar-only hook, no factual surprise. Never use season/date-only topics.
-- "Gerald's Hatless Cricket Auction Disaster" rose from 1 to 115 views; do not write off young videos. Still too new to judge: "10,000 km Mountain Was Dust" 30 views (~1h), "Faked the Aurora" 20 views (<1h). Re-check next report.
-- Legacy 2 Dec uploads still draw views: Ben 10 x Free Fire 553, Webb galaxy 169. Non-Gerald content earns views, but that lane stays paused; do not plan new ones.
+- Top: "Gerald Found a 1-Metre Dino Track 🦃🦖" — 1,101 views, 11 likes. Winning recipe = concrete small number + one real checkable fact + same-day IN news peg. Prior report showed 1,175 for this video; YouTube revises counts, so always quote current stats.json, not memory.
+- "Gerald Tried a 1,000-Year Tardigrade Nap" rose 225 → 336 views: number + fresh science news works even with a thin plot.
+- Don't judge videos under ~24h. "Faked the Aurora" went 20 → 144 and "10,000 km Mountain Was Dust" 30 → 81 in about 8h; re-check before calling a flop.
+- Never use season/date-only topics: "Gerald Tried All 7 December Weddings" 97 views after ~40h, no factual surprise. "Hatless Cricket Auction" 123 after ~30h.
+- Script: keep titles in English. The mosquito Short shipped as "Gerald बनाम एक मच्छर" on an en-language channel and has 0 views after ~6h. Channel language is en; avoid Devanagari titles.
 - Script: titles start with "Gerald", include a real number when it fits, stay under 50 characters, 1-2 emoji at the end.
 - Format rotation: last two uploads are gerald-learns then gerald-friends. Next must be gerald-tries, gerald-vs or gerald-holiday; friends max 1 in 4. Never repeat either of the last two.
 - Space uploads 4h+ apart: two same-minute posts got 8 views each. Four uploads in 24h against a target of 3 did not hurt views.
