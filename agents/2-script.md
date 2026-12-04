@@ -21,7 +21,7 @@ Use the `format` from topic.json (see Formats in channel.md); its structure must
 ## Write `metadata.json` (valid JSON)
 ```json
 {"title": "follow the Title rules in channel.md (under 50 chars); honest, specific, no ALL CAPS",
- "description": "2-4 honest sentences on what the video explains",
+ "description": "2-4 honest sentences on the story and its real fact, then ONE fun question to the viewer on its own line that makes them want to comment (e.g. 'Would you bid on Gerald? 🦃'), then: Follow for Gerald's next disaster!",
  "hashtags": ["3-6 tags without #, include Shorts"],
  "category_id": "27",
  "thumb_text": "2-4 PUNCHY words for the thumbnail (max 20 characters): the joke or the surprise, with the story's number if it has one, e.g. 9 SCARVES?! or SOLD FOR 0 RUPEES. Not a copy of the title.",
