@@ -40,17 +40,18 @@ const pose = POSES[String(meta.thumb_pose || '').toLowerCase()] || POSES.panic;
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Anton;src:url(${font('Anton-Regular.woff2')})}
+@font-face{font-family:'Baloo 2';src:url(${font('Baloo2-800.woff2')});font-weight:800}
 @font-face{font-family:Nunito;src:url(${font('Nunito-Variable.woff2')});font-weight:200 1000}
 html,body{margin:0}
 #s{position:relative;width:1080px;height:1920px;overflow:hidden;background:${c1}}
 #rays{position:absolute;inset:0}
-#title{position:absolute;left:0;right:0;top:150px;text-align:center;transform:rotate(-4deg);font-family:Anton,Impact,sans-serif;
+#title{position:absolute;left:0;right:0;top:150px;text-align:center;transform:rotate(-4deg);font-family:Anton,'Baloo 2',Impact,sans-serif;
   font-size:${fs1}px;line-height:1.02;color:#fff;-webkit-text-stroke:16px #1B0F08;paint-order:stroke fill;letter-spacing:1px;
   text-shadow:0 14px 0 rgba(0,0,0,.35)}
 .hi{color:#FFE14D}
 #emoji{position:absolute;right:70px;top:${150 + lines.slice(0, 3).length * fs1 * 1.02 + 30}px;font-size:230px;transform:rotate(12deg);
   font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;filter:drop-shadow(0 12px 0 rgba(0,0,0,.3))}
-#badge{position:absolute;left:60px;bottom:90px;font-family:Nunito,sans-serif;font-weight:900;font-size:58px;color:#1B0F08;
+#badge{position:absolute;left:60px;bottom:90px;font-family:Nunito,'Baloo 2',sans-serif;font-weight:900;font-size:58px;color:#1B0F08;
   background:#FFE14D;border:8px solid #1B0F08;border-radius:26px;padding:6px 26px;transform:rotate(-3deg)}
 #g{position:absolute;inset:0}
 </style></head><body><div id="s"><canvas id="rays" width="1080" height="1920"></canvas><div id="g"></div>

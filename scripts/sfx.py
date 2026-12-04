@@ -92,11 +92,26 @@ KEYS = [
     (r"^(boom|bang|exploded|explode|smashed|hit|slammed|dropped|landed|thud)", "thud"),
     (r"^(tiny|small|little|squeaked|squeak|mouse)", "squeak"),
     (r"^(up|rose|rising|climbed|climb|higher|grew)", "slide_up"),
+    # Hindi (Devanagari) stems
+    (r"^(गिर|फिसल|लुढ़क|टूट)", "crash"),
+    (r"^(कूद|उछल|उड़)", "boing"),
+    (r"^(भाग|दौड़|दौड़)", "zip"),
+    (r"^(चीख|चिल्ला|डर|घबरा|हैरान)", "honk"),
+    (r"^(कीचड़|गंदा|चिपचिप)", "splat"),
+    (r"^(छुप|छिप|चुपके|धीरे)", "tiptoe"),
+    (r"^(सोया|सो|नींद|खर्राटे)$|^(नींद|खर्राटे)", "snore"),
+    (r"^(ठंड|बर्फ|काँप|कांप)", "shiver"),
+    (r"^(निगल|खाया|खा)$|^(निगल|खाया)", "gulp"),
+    (r"^(जीत|जादू|सोने|ख़ज़ाना|खजाना|चमक|मशहूर|स्टार)", "sparkle"),
+    (r"^(धमाका|धड़ाम|टकरा|ज़ोर)", "thud"),
+    (r"^(छोटा|छोटी|चूहा)", "squeak"),
+    (r"^(ऊपर|चढ़)", "slide_up"),
+    (r"^(नीचे|फेल|हार|गड़बड़|बर्बाद|ग़लत|गलत|उफ़)", "slide_down"),
     (r"^(down|sank|sinking|failed|fail|lost|oops|ruined|wrong|disaster)", "slide_down"),
 ]
 tl = json.load(open(tl_path, encoding="utf-8"))
 dur = float(tl["duration"])
-words = [(re.sub(r"[^a-z0-9]", "", w["w"].lower()), float(w["s"]), float(w["e"])) for sc in tl["scenes"] for w in sc.get("words", [])]
+words = [(re.sub(r"[^a-z0-9\u0900-\u097f]", "", w["w"].lower()).replace("०", "0"), float(w["s"]), float(w["e"])) for sc in tl["scenes"] for w in sc.get("words", [])]
 cues = []
 if words: cues.append((max(0.0, words[0][1] - 0.15), "slide_up"))                                    # hook
 for sc in tl["scenes"][1:]: cues.append((max(0.0, float(sc["start"]) - 0.12), rnd.choice(["whoosh", "whoosh", "pop"])))
@@ -104,7 +119,7 @@ for w, s, e in words:
     for pat, fx in KEYS:
         if re.match(pat, w): cues.append((s, fx)); break
     else:
-        if re.fullmatch(r"\d+|one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion", w): cues.append((s, "ding"))
+        if re.fullmatch(r"\d+|one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion|सौ|हज़ार|हजार|लाख|करोड़", w): cues.append((s, "ding"))
 if words: cues.append((words[-1][2] + 0.05, "rimshot"))                                              # punchline
 # keep it clean: never two effects within 1.2 s (the hook, keywords and the rimshot win over scene whooshes)
 prio = {"rimshot": 3, "slide_up": 2, "whoosh": 0, "pop": 0, "ding": 1}

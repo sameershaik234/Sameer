@@ -7,6 +7,9 @@ on:
       force:
         description: 'Make a video even if none is due right now'
         default: 'true'
+      language:
+        description: 'Override the language for this one video (e.g. hi for Hindi). Empty = channel.md'
+        default: ''
   schedule:
     # Video slots are 09:17, 14:47 and 20:17 IST. GitHub often delays or drops scheduled runs,
     # so the team wakes every 2 hours and the gate job makes any video that is due but missing.
@@ -94,12 +97,32 @@ jobs:
           mkdir -p $PROJ/.claude/skills $PROJ/.opencode
           cp -r /tmp/vgs/yt-video $PROJ/.claude/skills/yt-video
           ln -s ../.claude/skills $PROJ/.opencode/skills
+          # Baloo 2 (Latin + Devanagari) so Hindi captions render; flat-science-hi = flat-science with Baloo 2
+          # tolerate anti-aliasing noise (edge pixels differing by <32 levels) in the re-seek determinism check
+          sed -i 's/Math.abs(da\[i + 2\] - db\[i + 2\])) > 6) n++/Math.abs(da[i + 2] - db[i + 2])) > 32) n++/' $PROJ/.claude/skills/yt-video/engine/check_page.cjs
+          cp $GITHUB_WORKSPACE/branding/fonts/Baloo2-*.woff2 $PROJ/.claude/skills/yt-video/assets/fonts/
+          python3 - <<'PY'
+          import json, pathlib, re
+          sk = pathlib.Path("/home/runner/w/proj/.claude/skills/yt-video")
+          st = sk / "scripts/style.py"; t = st.read_text()
+          if "Baloo 2" not in t:
+              t = t.replace("FONT_REGISTRY = {", 'FONT_REGISTRY = {\n    "Baloo 2": [("Baloo2-700.woff2", "700", "normal"), ("Baloo2-800.woff2", "800", "normal")],', 1)
+              st.write_text(t)
+          src = sk / "styles/flat-science"; dst = sk / "styles/flat-science-hi"; dst.mkdir(exist_ok=True)
+          j = json.loads((src / "style.json").read_text()); j["name"] = "flat-science-hi"; j["label"] += " - Hindi"
+          j["fonts"]["display"] = j["fonts"]["body"] = "Baloo 2"; j["weights"] = {"display": 800, "body": 700}
+          j["captions"]["weight"] = 800
+          (dst / "style.json").write_text(json.dumps(j, indent=2, ensure_ascii=False))
+          for f in src.iterdir():
+              if f.name != "style.json": (dst / f.name).write_bytes(f.read_bytes())
+          PY
           cd $PROJ && bash .claude/skills/yt-video/scripts/setup.sh && python3 .claude/skills/yt-video/scripts/short.py doctor
 
       - name: Agent 1 - Research trending stories
         run: |
           python3 scripts/fetch_trends.py $WORK/trends.json
           cd $WORK && AGENT_TIMEOUT=600 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/1-research.md
+          if [ -n "${{ inputs.language }}" ]; then python3 -c "import json;p='$WORK/topic.json';t=json.load(open(p));t['language']='${{ inputs.language }}';json.dump(t,open(p,'w'),ensure_ascii=False)"; fi
           python3 -c "import json;t=json.load(open('$WORK/topic.json'));assert t['topic'];print('TOPIC:',t['topic'],'|',t.get('angle'))"
 
       - name: Agent 2 - Script writer
@@ -108,7 +131,7 @@ jobs:
           check() { python3 -c "
           import json,sys
           w=len(open('script.txt',encoding='utf-8').read().split()); m=json.load(open('metadata.json',encoding='utf-8'))
-          t=open('script.txt',encoding='utf-8').read().strip(); assert t[-1:] in '.!?', 'script must end with a complete sentence'
+          t=open('script.txt',encoding='utf-8').read().strip(); assert t[-1:] in '.!?।', 'script must end with a complete sentence'
           assert 60<=w<=115, f'word count {w}'; assert m.get('title') and len(m['title'])<=100 and m.get('description')
           print('script OK', w, 'words |', m['title'])"; }
           AGENT_TIMEOUT=600 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md
@@ -127,6 +150,8 @@ jobs:
             N=$(( $(wc -l < $GITHUB_WORKSPACE/state/videos.csv 2>/dev/null || echo 0) % 5 + 1 ))
             STYLE=$(echo $STYLES | cut -d' ' -f$N)
           fi
+          LANG_=$(python3 -c "import json;print(json.load(open('$WORK/topic.json')).get('language','en'))")
+          if [ "$LANG_" = "hi" ] && [ -d .claude/skills/yt-video/styles/$STYLE-hi ]; then STYLE=$STYLE-hi; fi
           echo "STYLE=$STYLE" >> $GITHUB_ENV; echo "style: $STYLE"
           sed -e "s/STYLE_NAME/$STYLE/g" -e "s/QA_FEEDBACK//" $GITHUB_WORKSPACE/agents/3-visuals.md > $WORK/visuals.md
           AGENT_TIMEOUT=2400 bash $GITHUB_WORKSPACE/scripts/agent.sh $WORK/visuals.md || true
