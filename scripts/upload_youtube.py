@@ -2,10 +2,11 @@
 """Agent 6: upload the approved Short to YouTube (resumable upload, stdlib only).
 
 Sets the "altered or synthetic content" disclosure, as YouTube requires for realistic AI media.
-usage: upload_youtube.py --file final.mp4 --metadata metadata.json [--privacy public]
+usage: upload_youtube.py --file final.mp4 --metadata metadata.json [--privacy public] [--publish-at 2026-12-06T03:47:00Z]
+With --publish-at the Short is uploaded now as private and YouTube makes it public at that UTC time.
 Writes youtube_result.json next to metadata.json.
 """
-import argparse, json, os, sys, urllib.error, urllib.request
+import argparse, datetime, json, os, sys, urllib.error, urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
 import yt_api
@@ -16,6 +17,7 @@ ap.add_argument("--metadata", required=True)
 ap.add_argument("--privacy", default="public", choices=["private", "unlisted", "public"])
 ap.add_argument("--language", default="en")
 ap.add_argument("--thumbnail", default="")
+ap.add_argument("--publish-at", default="")
 a = ap.parse_args()
 result_path = os.path.join(os.path.dirname(os.path.abspath(a.metadata)), "youtube_result.json")
 
@@ -38,6 +40,20 @@ body = {"snippet": {"title": title, "description": desc[:4900], "tags": tags[:15
                     "categoryId": str(meta.get("category_id") or "27"),
                     "defaultLanguage": a.language, "defaultAudioLanguage": a.language},
         "status": {"privacyStatus": a.privacy, "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}}
+publish_at = ""
+if a.publish_at.strip():
+    try:
+        when = datetime.datetime.fromisoformat(a.publish_at.strip().replace("Z", "+00:00"))
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=datetime.timezone.utc)
+        if when > datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=15):
+            publish_at = when.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            body["status"].update(privacyStatus="private", publishAt=publish_at)
+            print("SCHEDULED: private now, public at", publish_at)
+        else:
+            print("publish time already passed, publishing now:", a.publish_at)
+    except ValueError:
+        print("bad --publish-at, publishing now:", a.publish_at)
 try:
     token = yt_api.access_token()
 except Exception as e:
@@ -72,4 +88,5 @@ if a.thumbnail and os.path.exists(a.thumbnail) and vid:
     except Exception as e:
         thumb = "failed: " + str(e)[:300]
     print("THUMBNAIL:", thumb)
-record("uploaded", video_id=vid, url="https://youtube.com/shorts/" + vid, privacy=a.privacy, title=title, thumbnail=thumb)
+record("uploaded", video_id=vid, url="https://youtube.com/shorts/" + vid, privacy=body["status"]["privacyStatus"], title=title, thumbnail=thumb,
+       publish_at=publish_at)
