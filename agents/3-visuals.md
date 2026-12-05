@@ -32,6 +32,7 @@ Build a bright, funny cartoon story Short starring the channel mascot, GERALD TH
 - Gerald is BIG: at least 40% of the frame height in most scenes, plus at least one close-up where his face fills the frame.
 - Props tell the joke: a huge pile of presents, a tangled light string, an exploding alarm clock. Use the story's numbers as big on-screen text (at least 90 px tall).
 - Captions (a review found pale captions hidden behind Gerald's body): use the skill's `box` caption mode - white bold text, at least 64 px, on a solid dark rounded box (#1E1410 at 85% opacity), centred at y = 1640 to 1760. Gerald and every important prop stay ABOVE y = 1500 so nothing ever overlaps the captions. Check every still: if any caption touches Gerald or is hard to read, move Gerald up or shrink him.
+- Series graphics are added by the team AFTER your render: an "EPISODE N" badge (first 3 s, top centre), the channel watermark (top-left, y 120-230, from 3 s) and a "NEXT: EPISODE N+1 / SUBSCRIBE" card (last 3 s, y 1150-1490). Never draw your own episode numbers, subscribe buttons or "subscribe" text, even though the script's last line says "Subscribe for episode ...": on that line just show Gerald waving or celebrating (the team's card covers y 1150-1490 then, so keep him high). Keep important text out of the top 230 px.
 - Sound effects on every gag (boing, whoosh, crash, pop).
 - NEVER draw or imitate real people or existing cartoon characters, logos or brands. Gerald is never hurt, cooked or in real danger.
 
