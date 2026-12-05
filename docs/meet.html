@@ -38,6 +38,15 @@ a.back{color:var(--muted);font-size:14px}
 .stage .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.07) 0 10deg,transparent 10deg 20deg);animation:spin 60s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
 .stage .floor{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(transparent,rgba(0,0,0,.25))}
+.stage.has3d{min-height:520px;background:#1A1433}
+.stage.has3d .rays,.stage.has3d .floor,.stage.has3d .big{display:none}
+.stage canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.labs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;white-space:nowrap;font-size:12.5px;font-weight:700;color:#fff;background:rgba(15,10,35,.62);border:1px solid rgba(255,255,255,.18);border-bottom:3px solid var(--c,#FFB23F);padding:1px 9px;border-radius:999px;transition:opacity .3s;backdrop-filter:blur(4px)}
+.lab.on{background:var(--c);font-size:14px;box-shadow:0 0 0 3px rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.4)}
+.lab.you{border-bottom-color:#FFC531}
+.stage.has3d .bubble{top:auto;bottom:14px;background:rgba(20,14,48,.72);color:#fff;border-color:rgba(255,255,255,.18)}
+.stage.has3d .who{bottom:auto;top:14px}
 .big{position:absolute;left:50%;bottom:10px;width:min(330px,70%);aspect-ratio:1;transform:translateX(-50%);overflow:hidden}
 .bubble{position:absolute;left:16px;right:16px;top:16px;background:var(--glass2);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:20px;padding:12px 16px;font-size:18px;line-height:1.5;min-height:64px;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:2}
 .bubble b{color:var(--accent)}
@@ -77,7 +86,7 @@ aside h2{margin:0;font-size:16px;padding:12px 16px;border-bottom:1px solid var(-
 .note{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;min-height:18px}
 canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:5}
 @media (max-width:900px){.layout{grid-template-columns:1fr}aside{max-height:360px}.strip{grid-template-columns:repeat(5,1fr)}.controls{position:sticky;bottom:0;z-index:3;margin:12px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(0,0,0,0),var(--bg2) 35%)}.btn{padding:10px 16px}.btn.go{font-size:16px}}
-@media (max-width:520px){.stage{min-height:440px}.bubble{font-size:15px;padding:10px 12px}.strip{grid-template-columns:repeat(3,1fr)}.p .av{width:64px;height:64px}h1{font-size:19px}}
+@media (max-width:520px){.stage{min-height:440px}.stage.has3d{min-height:470px}.lab{font-size:11px;padding:0 7px}.bubble{font-size:15px;padding:10px 12px}.strip{grid-template-columns:repeat(3,1fr)}.p .av{width:64px;height:64px}h1{font-size:19px}}
 </style>
 </head>
 <body>
@@ -117,6 +126,8 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:5}
   <div class="note" id="note"></div>
 </div>
 <script src="gerald-kit.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="meet3d.js"></script>
 <script>
 const REPO="sameershaik234/Sameer",BRANCH="youtube-ai-team",API="https://api.github.com/repos/"+REPO,RAW=`https://raw.githubusercontent.com/${REPO}/${BRANCH}/`;
 const $=id=>document.getElementById(id);
@@ -205,7 +216,7 @@ const TX={
 const T=k=>TX[LANG][k];
 
 /* ---------- participants ---------- */
-let bigFor=null;
+let bigFor=null,HAS3D=false;
 function buildStrip(){
   $("strip").innerHTML=AG.map(a=>`<button class="p" id="p-${a.id}" style="--c:${a.c}"><span class="dot" id="d-${a.id}"></span><div class="av" id="av-${a.id}"></div><div class="nm">${a.icon} ${esc(NAME(a))}</div></button>`).join("")+
    `<div class="p you"><div class="av">${T("you")}</div><div class="nm">👑 ${T("owner")}</div></div>`;
@@ -216,7 +227,7 @@ function buildStrip(){
 function spotlight(id){
   const a=AG.find(x=>x.id===id);if(!a)return;
   $("stage").style.setProperty("--sc",a.c);
-  if(bigFor!==id){mount($("big"),a,true);bigFor=id}
+  if(!HAS3D&&bigFor!==id){mount($("big"),a,true);bigFor=id}
   $("whoN").textContent=a.icon+" "+NAME(a);
 }
 
@@ -240,7 +251,7 @@ async function load(){
   const R=D.report||"",num=re=>{const m=R.match(re);return m?m[1]:null};
   D.subs=num(/([\d,]+)\s+subscribers/i);D.views=num(/([\d,]+)\s+total views/i);D.pub=num(/(\d+)\s+published/i);
   const b=R.match(/Best:\s*"([^"]+)"\s*[—–-]+\s*([\d,]+)\s*views/i);D.best=b?{t:clean(b[1]),v:b[2]}:null;
-  D.loaded=true;paintDots();
+  D.loaded=true;paintDots();if(HAS3D)M3.screen();
 }
 const stepOf=a=>a.step&&D.steps?D.steps.find(s=>s.name.startsWith(a.step)):null;
 function paintDots(){for(const a of AG){const s=stepOf(a),d=$("d-"+a.id);if(!d)continue;d.style.background=!s?"var(--muted)":s.status==="in_progress"?"var(--accent)":s.conclusion==="success"?"var(--ok)":s.conclusion==="failure"?"var(--bad)":"var(--muted)"}}
@@ -349,7 +360,7 @@ function applyLang(){document.documentElement.lang=LANG;$("lhi").classList.toggl
   $("ttl").innerHTML=`${T("ttl")}<small>${T("sub")}</small>`;$("start").textContent=D.loaded&&$("log").children.length?T("again"):T("start");$("mic").textContent=T("mic");$("mute").textContent=muted?T("off"):T("on");
   $("end").textContent=T("end");$("askB").textContent=T("ask");$("q").placeholder=T("ph");$("notesH").textContent=T("notes");$("back").textContent=T("back");
   $("liveT").textContent=T("idle");$("bubble").innerHTML=T("welcome");$("note").textContent="";
-  buildStrip();try{localStorage.setItem("meetLang",LANG)}catch(e){}}
+  buildStrip();if(HAS3D){M3.labels();M3.screen()}try{localStorage.setItem("meetLang",LANG)}catch(e){}}
 $("lhi").onclick=()=>{stop();LANG="hi";applyLang()};
 $("len").onclick=()=>{stop();LANG="en";applyLang()};
 $("start").onclick=()=>{synth&&synth.cancel();meeting()};
@@ -361,6 +372,7 @@ $("mic").onclick=()=>{if(!SR){$("note").textContent=T("noMic");return}synth&&syn
   $("mic").classList.add("on");$("mic").textContent=T("listen");r.onresult=e=>answer(e.results[0][0].transcript);
   r.onend=r.onerror=()=>{$("mic").classList.remove("on");$("mic").textContent=T("mic")};r.start()};
 try{const s=localStorage.getItem("meetLang");if(s==="en"||s==="hi")LANG=s}catch(e){}
+try{HAS3D=window.M3&&M3.init($("stage"));if(HAS3D)$("stage").classList.add("has3d")}catch(e){HAS3D=false}
 applyLang();requestAnimationFrame(frame);load().catch(()=>{});
 </script>
 </body>
