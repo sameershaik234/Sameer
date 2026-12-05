@@ -1,0 +1,32 @@
+name: heartbeat
+# GitHub often skips scheduled runs for hours. This keeps the team alive on its own:
+# wake the team (its gate only makes a video if one is due and missing), wait ~100 minutes, then start the next heartbeat.
+# The crons below only restart the chain if it ever breaks. Free: the repo is public, so Actions minutes cost nothing.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 */6 * * *'
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: heartbeat
+  cancel-in-progress: false
+jobs:
+  beat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - name: Wake the team (gate decides)
+        run: gh workflow run team.yml -R $R --ref youtube-ai-team -f force=false
+      - name: Wait
+        run: sleep 6000
+      - name: Start the next heartbeat
+        if: always()
+        run: |
+          # only one heartbeat chain: skip if another one is already queued or running
+          N=$(gh run list -R $R -w heartbeat.yml --json databaseId,status -q '[.[]|select((.status=="queued" or .status=="in_progress" or .status=="pending") and .databaseId!=${{ github.run_id }})]|length')
+          if [ "$N" = "0" ]; then gh workflow run heartbeat.yml -R $R --ref youtube-ai-team; else echo "another heartbeat is already waiting"; fi
