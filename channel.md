@@ -23,6 +23,9 @@ The research, script and visuals agents follow this file. The owner may edit any
 - Goal: monetization (1,000 subscribers + 10M Shorts views in 90 days).
 
 ## Learnings
+- Owner's Studio numbers (5 Dec): "Gerald Wasted 5 Guesses on Birds" (Wordle) 803 views in 5h, the fastest start yet, but only 47.7% watched. "Faked the Aurora" 264 views in 20h with 77.3% watched. So: topics everybody already knows (daily puzzles like Wordle, food, phones, cricket, school, festivals) get pushed far more than abstract science, and science/space only works when tied to something everyday. Pick the everyday, widely-known topic first.
+- Length: Shorts were 30-36s. Aim for 24-30s (60-75 words) so more people watch to the end and replay.
+- Title emoji: always include 🦃 and only emoji that match the story (the plum cake title used 🦊 with no fox in it).
 - Research: Gerald-only. Never pitch gaming, science or 3D animals as a lane; use such news only as a peg — the video must still be a Gerald story.
 - Top: "Gerald Found a 1-Metre Dino Track 🦃🦖" — 1,101 views, 11 likes. Winning recipe = concrete small number + one real checkable fact + same-day IN news peg. Prior report showed 1,175 for this video; YouTube revises counts, so always quote current stats.json, not memory.
 - "Gerald Tried a 1,000-Year Tardigrade Nap" rose 225 → 336 views: number + fresh science news works even with a thin plot.

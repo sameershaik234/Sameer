@@ -132,10 +132,10 @@ jobs:
           import json,sys
           w=len(open('script.txt',encoding='utf-8').read().split()); m=json.load(open('metadata.json',encoding='utf-8'))
           t=open('script.txt',encoding='utf-8').read().strip(); assert t[-1:] in '.!?।', 'script must end with a complete sentence'
-          assert 60<=w<=115, f'word count {w}'; assert m.get('title') and len(m['title'])<=100 and m.get('description')
+          assert 50<=w<=95, f'word count {w}'; assert m.get('title') and len(m['title'])<=100 and m.get('description')
           print('script OK', w, 'words |', m['title'])"; }
           AGENT_TIMEOUT=600 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md
-          check || { AGENT_TIMEOUT=420 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md "Your previous files failed validation. Fix script.txt (75-95 words, ending with a complete sentence) and metadata.json (valid JSON with title <=90 chars and description)."; check; }
+          check || { AGENT_TIMEOUT=420 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md "Your previous files failed validation. Fix script.txt (60-75 words, ending with a complete sentence) and metadata.json (valid JSON with title <=90 chars and description)."; check; }
 
       - name: Agent 4 - Voice (narration + word timing)
         run: python3 scripts/voice.py $PROJ $(python3 -c "import json;print(json.load(open('$WORK/topic.json')).get('language','en'))")
