@@ -23,17 +23,13 @@ The research, script and visuals agents follow this file. The owner may edit any
 - Goal: monetization (1,000 subscribers + 10M Shorts views in 90 days).
 
 ## Learnings
-- Series test (owner, 5 Dec): every Short is an episode ("| Ep N" title, EPISODE badge, watermark, spoken "Subscribe for episode N+1!" and a SUBSCRIBE end card), added automatically by the team. Do not number titles yourself.
-- Owner's Studio numbers (5 Dec): "Gerald Wasted 5 Guesses on Birds" (Wordle) 803 views in 5h, the fastest start yet, but only 47.7% watched. "Faked the Aurora" 264 views in 20h with 77.3% watched. So: topics everybody already knows (daily puzzles like Wordle, food, phones, cricket, school, festivals) get pushed far more than abstract science, and science/space only works when tied to something everyday. Pick the everyday, widely-known topic first.
-- Length: Shorts were 30-36s. Aim for 24-30s (60-75 words) so more people watch to the end and replay.
-- Title emoji: always include 🦃 and only emoji that match the story (the plum cake title used 🦊 with no fox in it).
-- Research: Gerald-only. Never pitch gaming, science or 3D animals as a lane; use such news only as a peg — the video must still be a Gerald story.
-- Top: "Gerald Found a 1-Metre Dino Track 🦃🦖" — 1,101 views, 11 likes. Winning recipe = concrete small number + one real checkable fact + same-day IN news peg. Prior report showed 1,175 for this video; YouTube revises counts, so always quote current stats.json, not memory.
-- "Gerald Tried a 1,000-Year Tardigrade Nap" rose 225 → 336 views: number + fresh science news works even with a thin plot.
-- Don't judge videos under ~24h. "Faked the Aurora" went 20 → 144 and "10,000 km Mountain Was Dust" 30 → 81 in about 8h; re-check before calling a flop.
-- Never use season/date-only topics: "Gerald Tried All 7 December Weddings" 97 views after ~40h, no factual surprise. "Hatless Cricket Auction" 123 after ~30h.
-- Script: keep titles in English. The mosquito Short shipped as "Gerald बनाम एक मच्छर" on an en-language channel and has 0 views after ~6h. Channel language is en; avoid Devanagari titles.
-- Script: titles start with "Gerald", include a real number when it fits, stay under 50 characters, 1-2 emoji at the end.
-- Format rotation: last two uploads are gerald-learns then gerald-friends. Next must be gerald-tries, gerald-vs or gerald-holiday; friends max 1 in 4. Never repeat either of the last two.
-- Space uploads 4h+ apart: two same-minute posts got 8 views each. Four uploads in 24h against a target of 3 did not hurt views.
-- QA and ops: write spoken numbers correctly in public/words.json ("eighty-eight" not "airy eight"); every on-screen label/card must be fully drawn, not half-cut or empty (caused QA 6 and QA 4 rejections). Log a failure reason on every run. Earlier "YouTube secrets missing" skips were fixed by the team; uploads work again.
+- Series test (6 Dec): episodes on — "| Ep N" title, EPISODE badge, watermark, spoken "Subscribe for episode N+1!" and SUBSCRIBE end card, all added automatically. Do not number titles yourself. Next is Ep 2; only Ep 1 is out (scheduled 6 Dec 03:47, so its 2 views are not a flop). Compare Ep 1-5 with the 5 before the test by date once Ep 5 is live.
+- Research: pick an everyday, widely-known topic first — Wordle "5 Guesses" 1,079 views, "42 km in Space" 800, plum cake 398. Abstract science only when tied to daily life; science works with a thin plot if it has a number and fresh news ("1,000-Year Tardigrade Nap" 602).
+- Winning recipe: familiar hook + concrete small number + one real, checkable fact + same-day IN news peg. "1-Metre Dino Track" is top at 1,252 views/12 likes. Quote current stats.json counts, not memory — YouTube revises them (was 1,101, then 1,175).
+- Avoid season/date-only topics with no factual surprise: "7 December Weddings" 163 views, "Hatless Cricket Auction" 126.
+- Titles: English only — the Hindi "मच्छर" Short got 5 views on an en channel. Start with "Gerald", real number when it fits, under 50 chars, 1-2 emoji at the end, include 🦃 and only emoji that appear in the story (plum cake used 🦊 with no fox).
+- Script: 24-30s (60-75 words) to lift watch-through (Wordle only 47.7% watched); one clear joke per beat, twist at the end.
+- Format rotation: last two uploads are gerald-learns then gerald-vs; next must be gerald-tries, gerald-holiday or gerald-friends (friends max 1 in 4). Never repeat either of the last two.
+- QA/ops: write spoken numbers in words.json ("eighty-eight", not "airy eight"); every label/card fully drawn, not half-cut or empty (caused QA 6 and QA 4 rejections); log a failure reason on every run. Earlier "YouTube secrets missing" skips fixed by the team; uploads work again.
+- Plum-cake upload was fine but its memory save clashed with a parallel run; team restored the row by hand. Space uploads 4h+ apart (same-minute posts got 8 views each); four uploads in 24h against a target of 3 did not hurt views.
+- Don't judge videos under ~24h; re-check before calling a flop ("Faked the Aurora" 20 → 144, "10,000 km Mountain" 30 → 81).
