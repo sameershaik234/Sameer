@@ -23,6 +23,7 @@ The research, script and visuals agents follow this file. The owner may edit any
 - Goal: monetization (1,000 subscribers + 10M Shorts views in 90 days).
 
 ## Learnings
+- Series test (owner, 5 Dec): every Short is an episode ("| Ep N" title, EPISODE badge, watermark, spoken "Subscribe for episode N+1!" and a SUBSCRIBE end card), added automatically by the team. Do not number titles yourself.
 - Owner's Studio numbers (5 Dec): "Gerald Wasted 5 Guesses on Birds" (Wordle) 803 views in 5h, the fastest start yet, but only 47.7% watched. "Faked the Aurora" 264 views in 20h with 77.3% watched. So: topics everybody already knows (daily puzzles like Wordle, food, phones, cricket, school, festivals) get pushed far more than abstract science, and science/space only works when tied to something everyday. Pick the everyday, widely-known topic first.
 - Length: Shorts were 30-36s. Aim for 24-30s (60-75 words) so more people watch to the end and replay.
 - Title emoji: always include 🦃 and only emoji that match the story (the plum cake title used 🦊 with no fox in it).

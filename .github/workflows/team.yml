@@ -136,6 +136,8 @@ jobs:
           print('script OK', w, 'words |', m['title'])"; }
           AGENT_TIMEOUT=600 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md
           check || { AGENT_TIMEOUT=420 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md "Your previous files failed validation. Fix script.txt (60-75 words, ending with a complete sentence) and metadata.json (valid JSON with title <=90 chars and description)."; check; }
+          # owner's series test: "| Ep N" title, description line, spoken "Subscribe for episode N+1!" (state/series.json)
+          python3 $GITHUB_WORKSPACE/scripts/series.py prepare $PROJ
 
       - name: Agent 4 - Voice (narration + word timing)
         run: python3 scripts/voice.py $PROJ $(python3 -c "import json;print(json.load(open('$WORK/topic.json')).get('language','en'))")
@@ -165,6 +167,8 @@ jobs:
           python3 scripts/sfx.py $PROJ/videos/daily/out/final.mp4 $PROJ/videos/daily/timeline.json $WORK/with_sfx.mp4 ${{ github.run_id }} \
             || cp $PROJ/videos/daily/out/final.mp4 $WORK/with_sfx.mp4
           python3 scripts/music.py $WORK/with_sfx.mp4 $WORK/final.mp4 ${{ github.run_id }} $(python3 -c "import json;print(json.load(open('$PROJ/metadata.json')).get('music_style',''))" 2>/dev/null)
+          # EPISODE badge, channel watermark and the SUBSCRIBE end card (never blocks the video)
+          NODE_PATH=$HOME/.cache/yt-video/node_modules python3 scripts/brand.py $WORK/final.mp4 $PROJ/metadata.json || echo "branding skipped"
 
       - name: Agent 5 - Quality check (one automatic fix round)
         id: qa
@@ -194,6 +198,7 @@ jobs:
           timeout 1800 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final
           python3 $GITHUB_WORKSPACE/scripts/sfx.py videos/daily/out/final.mp4 videos/daily/timeline.json $WORK/with_sfx.mp4 ${{ github.run_id }} || cp videos/daily/out/final.mp4 $WORK/with_sfx.mp4
           python3 $GITHUB_WORKSPACE/scripts/music.py $WORK/with_sfx.mp4 $WORK/final.mp4 ${{ github.run_id }} $(python3 -c "import json;print(json.load(open('$PROJ/metadata.json')).get('music_style',''))" 2>/dev/null)
+          NODE_PATH=$HOME/.cache/yt-video/node_modules python3 $GITHUB_WORKSPACE/scripts/brand.py $WORK/final.mp4 $PROJ/metadata.json || echo "branding skipped"
           if review; then echo "pass=true" >> $GITHUB_OUTPUT; else echo "pass=false" >> $GITHUB_OUTPUT; fi
 
       - name: Agent 6 - Upload to YouTube
@@ -211,6 +216,7 @@ jobs:
         run: |
           [ -f $WORK/topic.json ] || export FAIL_REASON="stopped before a topic was chosen (see run log)"
           [ -f $WORK/topic.json ] && [ ! -f $WORK/final.mp4 ] && export FAIL_REASON="render failed (see run log)"
+          python3 scripts/series.py next $WORK || true
           python3 scripts/record_run.py
           [ -f $WORK/final.mp4 ] && mkdir -p previews && bash scripts/sheet.sh $WORK/final.mp4 previews/${{ github.run_id }}.jpg || true
           [ -f $WORK/thumbnail.jpg ] && cp $WORK/thumbnail.jpg previews/${{ github.run_id }}-thumb.jpg || true

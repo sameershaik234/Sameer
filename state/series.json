@@ -1,0 +1,7 @@
+{
+  "episodes_on": true,
+  "next_episode": 1,
+  "test_until_episode": 5,
+  "watermark": "Gerald the Turkey",
+  "note": "Owner's series test (5 Dec 2026): every uploaded Short is numbered (title '| Ep N', EPISODE N badge, watermark, spoken 'Subscribe for episode N+1!' and a SUBSCRIBE end card). next_episode goes up by 1 after each successful upload. After Episode 5 the manager compares Ep 1-5 with the 5 Shorts before the test."
+}

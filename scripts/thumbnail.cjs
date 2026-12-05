@@ -55,7 +55,7 @@ html,body{margin:0}
   background:#FFE14D;border:8px solid #1B0F08;border-radius:26px;padding:6px 26px;transform:rotate(-3deg)}
 #g{position:absolute;inset:0}
 </style></head><body><div id="s"><canvas id="rays" width="1080" height="1920"></canvas><div id="g"></div>
-<div id="title">${lineHtml}</div>${emoji ? `<div id="emoji">${emoji}</div>` : ''}<div id="badge">GERALD 🦃</div></div>
+<div id="title">${lineHtml}</div>${emoji ? `<div id="emoji">${emoji}</div>` : ''}<div id="badge">${meta.episode ? `EP ${meta.episode} · ` : ''}GERALD 🦃</div></div>
 <script>${kit}</script><script>
 const cv=document.getElementById('rays'),x=cv.getContext('2d'),cx=540,cy=1250;
 for(let i=0;i<28;i++){const a0=i/28*Math.PI*2,a1=(i+.5)/28*Math.PI*2;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,2600,a0,a1);x.closePath();x.fillStyle='${c2}';x.fill();}
