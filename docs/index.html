@@ -127,144 +127,224 @@ function buildStudio(){
   const T=THREE, canvas=$("gl");
   const r=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
   r.setPixelRatio(Math.min(devicePixelRatio,2)); r.shadowMap.enabled=true; r.shadowMap.type=T.PCFSoftShadowMap;
-  r.outputEncoding=T.sRGBEncoding;
+  r.outputEncoding=T.sRGBEncoding; r.toneMapping=T.ACESFilmicToneMapping; r.toneMappingExposure=1.08;
   const scene=new T.Scene();
-  const cam=new T.OrthographicCamera(-1,1,1,-1,0.1,200);
-  const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:.05},o));
-  const box=(w,h,d,m,x,y,z,parent=scene)=>{const g=new T.Mesh(new T.BoxGeometry(w,h,d),m);g.position.set(x,y,z);g.castShadow=g.receiveShadow=true;parent.add(g);return g};
-  const cyl=(rt,rb,h,m,x,y,z,parent=scene,seg=20)=>{const g=new T.Mesh(new T.CylinderGeometry(rt,rb,h,seg),m);g.position.set(x,y,z);g.castShadow=g.receiveShadow=true;parent.add(g);return g};
+  const cam=new T.PerspectiveCamera(30,1,.5,200);
+  const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.05},o));
+  const mk=(geo,m,x,y,z,parent=scene)=>{const g=new T.Mesh(geo,m);g.position.set(x,y,z);g.castShadow=g.receiveShadow=true;parent.add(g);return g};
+  const box=(w,h,d,m,x,y,z,parent=scene)=>mk(new T.BoxGeometry(w,h,d),m,x,y,z,parent);
+  const cyl=(rt,rb,h,m,x,y,z,parent=scene,seg=20)=>mk(new T.CylinderGeometry(rt,rb,h,seg),m,x,y,z,parent);
+  const sph=(rad,m,x,y,z,parent=scene,seg=18)=>mk(new T.SphereGeometry(rad,seg,Math.max(8,seg*.75|0)),m,x,y,z,parent);
+  const ctex=(w,h,draw)=>{const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t};
+  const hr=+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",hour12:false}).format(new Date());
+  const night=hr<6||hr>=19, dusk=hr>=17&&hr<19;
+  // soft glow sprites stand in for bloom
+  const glowTex=ctex(128,128,(x,w)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.25,"rgba(255,255,255,.55)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,128,128)});
+  const glow=(col,s,x,y,z,parent=scene,op=.8)=>{const sp=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:col,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false}));sp.scale.set(s,s,1);sp.position.set(x,y,z);parent.add(sp);return sp};
 
   // light
-  scene.add(new T.HemisphereLight(0xEAF2FF,0x6B5A4A,.75));
-  const sun=new T.DirectionalLight(0xFFF1DE,1.05); sun.position.set(14,26,10); sun.castShadow=true;
-  sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-20,right:20,top:16,bottom:-16,near:1,far:70}); sun.shadow.bias=-0.0008;
+  scene.add(new T.HemisphereLight(night?0xB9C4FF:0xEAF2FF,0x5B4A3A,night?.45:.65));
+  const sun=new T.DirectionalLight(night?0x9FB0FF:(dusk?0xFFC79A:0xFFF1DE),night?.45:1.0); sun.position.set(-20,24,12); sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-20,right:20,top:16,bottom:-16,near:1,far:80}); sun.shadow.bias=-0.0006; sun.shadow.radius=3;
   scene.add(sun);
 
-  // floor: wood planks on a canvas texture
-  const fc=document.createElement("canvas"); fc.width=fc.height=512; const fx=fc.getContext("2d");
-  for(let i=0;i<16;i++){fx.fillStyle=`hsl(30,${32+(i%3)*4}%,${62+((i*7)%5)}%)`;fx.fillRect(0,i*32,512,32);fx.fillStyle="rgba(80,50,30,.18)";fx.fillRect(0,i*32,512,2);fx.fillRect(((i*173)%512),i*32,2,32)}
-  const ft=new T.CanvasTexture(fc); ft.wrapS=ft.wrapT=T.RepeatWrapping; ft.repeat.set(4,3); ft.encoding=T.sRGBEncoding;
-  box(30,.4,17,M(0xffffff,{map:ft,roughness:.85}),0,-.2,-.6);
-  // corridor runner (the video's path)
-  const runner=box(24,.04,1.6,M(0x2B3A4A,{roughness:.9}),0,.02,-.65);
+  // floor: polished planks + coloured rugs under the desks
+  const ft=ctex(1024,1024,(x,w,h)=>{for(let i=0;i<32;i++){x.fillStyle=`hsl(${26+(i%3)*2},${38+(i%4)*3}%,${50+((i*7)%6)}%)`;x.fillRect(0,i*32,w,32);x.fillStyle="rgba(60,35,20,.22)";x.fillRect(0,i*32,w,2);x.fillRect((i*233)%w,i*32,2,32);x.fillRect((i*541+300)%w,i*32,2,32)}
+    for(let k=0;k<400;k++){x.fillStyle=`rgba(255,255,255,${.02+(k%5)*.008})`;x.fillRect((k*197)%w,(k*331)%h,60,1)}});
+  ft.wrapS=ft.wrapT=T.RepeatWrapping; ft.repeat.set(3,2);
+  box(30,.4,17,M(0xffffff,{map:ft,roughness:.38,metalness:.08}),0,-.2,-.6);
+  // corridor runner (the video's path) with glowing dashes
+  box(24,.04,1.6,M(0x1E2536,{roughness:.9}),0,.02,-.65);
   const dash=[]; for(let i=0;i<14;i++){dash.push(box(.8,.05,.12,M(0xF08A45,{emissive:0xF08A45,emissiveIntensity:.6}),-11+i*1.7,.06,-.65))}
-  // cut-away walls
-  const wallM=M(0xF3EEE6); const trimM=M(0x9AA8B5);
-  box(30,3.2,.35,wallM,0,1.6,-9.1); box(.35,3.2,17,wallM,-15,1.6,-.6);
-  box(30,.25,.4,trimM,0,3.25,-9.1); box(.4,.25,17,trimM,-15,3.25,-.6);
-  // wall art: a big "Gerald" screen showing the channel
-  const wc=document.createElement("canvas"); wc.width=512; wc.height=256; const wx=wc.getContext("2d");
-  const grad=wx.createLinearGradient(0,0,512,256); grad.addColorStop(0,"#F08A45"); grad.addColorStop(1,"#D14D72");
-  wx.fillStyle=grad; wx.fillRect(0,0,512,256); wx.fillStyle="#fff"; wx.font="700 64px Fredoka, sans-serif"; wx.fillText("GERALD",36,120); wx.font="600 34px Fredoka, sans-serif"; wx.fillText("3 new Shorts a day",38,180);
-  const wt=new T.CanvasTexture(wc); wt.encoding=T.sRGBEncoding;
-  const tv=new T.Mesh(new T.PlaneGeometry(6,3),new T.MeshBasicMaterial({map:wt})); tv.position.set(0,1.9,-8.9); scene.add(tv);
-  box(6.3,3.3,.12,M(0x1D2A35),0,1.9,-8.97);
-  // windows on side wall
-  for(const z of [-5.5,1.5]){ const w=new T.Mesh(new T.PlaneGeometry(4,1.8),new T.MeshBasicMaterial({color:0xBFE3FF})); w.rotation.y=Math.PI/2; w.position.set(-14.8,1.9,z); scene.add(w); box(.1,1.95,4.15,trimM,-14.82,1.9,z);}
-  // plants
-  const pot=M(0xE7E2DA), leaf=M(0x3F8F4F,{flatShading:true});
-  for(const [x,z] of [[13.5,-8],[-14,-8],[13.5,6.6],[-6,6.6],[0,6.6]]){ cyl(.45,.35,.8,pot,x,.4,z); const l=new T.Mesh(new T.IcosahedronGeometry(.85,0),leaf); l.position.set(x,1.45,z); l.castShadow=true; scene.add(l); }
-  // sofa + rug near the big screen
-  box(4,.06,2.2,M(0xD14D72,{roughness:1}),0,.03,-6.6); box(3.4,.5,1,M(0x3E7CB1),0,.45,-5.4); box(3.4,.7,.3,M(0x3E7CB1),0,.75,-4.95);
 
-  // Gerald statue (the mascot) on a pedestal, left end of the runner
+  // walls: deep accent paint, wainscot, skirting
+  const wallM=M(night?0x2B2F55:0xEDE6F5,{roughness:.9}), paintM=M(0x2E2459,{roughness:.85}), trimM=M(0xC9A24A,{metalness:.6,roughness:.35});
+  box(30,5,.35,wallM,0,2.5,-9.1); box(.35,5,17,wallM,-15,2.5,-.6);
+  box(30,1.6,.38,paintM,0,.8,-9.08); box(.38,1.6,17,paintM,-14.98,.8,-.6);
+  box(30,.08,.42,trimM,0,1.62,-9.08); box(.42,.08,17,trimM,-14.98,1.62,-.6);
+  box(30,.18,.45,M(0x1B1B2B),0,5.0,-9.1); box(.45,.18,17,M(0x1B1B2B),-15,5.0,-.6);
+
+  // video wall: the latest Short's title, updated live
+  const wallCanvas=document.createElement("canvas"); wallCanvas.width=1024; wallCanvas.height=512;
+  const wallTex=new T.CanvasTexture(wallCanvas); wallTex.encoding=T.sRGBEncoding;
+  W.wall=(row)=>{const x=wallCanvas.getContext("2d"),w=1024,h=512;
+    const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"#FF7A1A");g.addColorStop(.55,"#E0457B");g.addColorStop(1,"#6B3FD6");x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.fillStyle="rgba(255,255,255,.08)";for(let i=0;i<14;i++)x.fillRect(i*90-30,0,36,h);
+    x.font="190px serif";x.fillText("🦃",w-250,300);
+    x.fillStyle="#fff";x.font="700 86px Fredoka, sans-serif";x.fillText("GERALD",56,130);
+    x.font="600 40px Fredoka, sans-serif";x.fillStyle="#FFE14D";x.fillText("3 new Shorts every day",60,190);
+    if(row&&row.title){const t=String(row.title).replace(/\p{Extended_Pictographic}|️/gu,"").trim();x.fillStyle="rgba(0,0,0,.28)";x.fillRect(40,300,w-330,150);
+      x.fillStyle="#fff";x.font="600 30px Inter, sans-serif";x.fillText("▶ LATEST SHORT",64,345);x.font="700 42px Fredoka, sans-serif";
+      const words=t.split(" ");let line="",y=400;for(const wd of words){if(x.measureText(line+wd).width>w-390){x.fillText(line,64,y);line="";y+=48;if(y>440)break}line+=wd+" "}if(y<=440)x.fillText(line,64,y)}
+    wallTex.needsUpdate=true};
+  W.wall(null);
+  box(8.4,4.4,.2,M(0x0E0F14,{roughness:.3,metalness:.5}),0,2.75,-8.86);
+  const tv=new T.Mesh(new T.PlaneGeometry(8,4),new T.MeshBasicMaterial({map:wallTex,toneMapped:false})); tv.position.set(0,2.75,-8.75); scene.add(tv);
+  const tvLight=new T.PointLight(0xFF7A5A,.6,10); tvLight.position.set(0,2.6,-7); scene.add(tvLight);
+
+  // neon sign over the window wall
+  const neon=ctex(1024,256,(x,w,h)=>{x.font="700 120px Fredoka, sans-serif";x.textAlign="center";x.textBaseline="middle";x.shadowColor="#FF3DB4";x.shadowBlur=30;x.fillStyle="#FFD1F2";x.fillText("GERALD STUDIO",w/2,h/2);x.shadowBlur=10;x.fillText("GERALD STUDIO",w/2,h/2)});
+  const sign=new T.Mesh(new T.PlaneGeometry(7,1.75),new T.MeshBasicMaterial({map:neon,transparent:true,toneMapped:false})); sign.rotation.y=Math.PI/2; sign.position.set(-14.75,4.05,-.6); scene.add(sign);
+  const signLight=new T.PointLight(0xFF3DB4,.9,9); signLight.position.set(-13.4,4,-.6); scene.add(signLight);
+
+  // window wall with a city skyline (day / sunset / night by India time)
+  const sky=ctex(1024,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);
+    if(night){g.addColorStop(0,"#0B1030");g.addColorStop(1,"#2B2A5E")}else if(dusk){g.addColorStop(0,"#5B4B9B");g.addColorStop(1,"#FF9E6B")}else{g.addColorStop(0,"#5EB8FF");g.addColorStop(1,"#D6F0FF")}
+    x.fillStyle=g;x.fillRect(0,0,w,h);
+    if(night)for(let i=0;i<70;i++){x.fillStyle="rgba(255,255,255,.85)";x.fillRect((i*173)%w,(i*97)%(h*.5),2,2)}else{x.fillStyle=dusk?"#FFD27A":"#FFF3B0";x.beginPath();x.arc(w*.2,h*.25,42,0,7);x.fill()}
+    for(let b=0;b<30;b++){const bw=30+(b*37)%50,bh=110+(b*71)%250,bx=(b*41)%w;x.fillStyle=night?"#161A3A":dusk?"#3E3466":"#6F86A6";x.fillRect(bx,h-bh,bw,bh);
+      for(let wy=h-bh+10;wy<h-8;wy+=18)for(let wx=bx+6;wx<bx+bw-6;wx+=12)if(((wx*7+wy*13+b)%5)<(night?2:1)){x.fillStyle=night?"#FFD979":"rgba(255,255,255,.5)";x.fillRect(wx,wy,6,9)}}});
+  for(const z of [-5.6,3.6]){const wn=new T.Mesh(new T.PlaneGeometry(5,2.4),new T.MeshBasicMaterial({map:sky,toneMapped:false}));wn.rotation.y=Math.PI/2;wn.position.set(-14.78,2.9,z);scene.add(wn);
+    const fm=M(0x1B1B2B,{metalness:.4,roughness:.4});box(.2,.12,5.2,fm,-14.75,1.66,z);box(.2,.12,5.2,fm,-14.75,4.14,z);box(.2,2.6,.12,fm,-14.75,2.9,z-2.55);box(.2,2.6,.12,fm,-14.75,2.9,z+2.55);box(.2,2.4,.08,fm,-14.75,2.9,z)}
+
+  // shelf with trophies (play buttons) on the back wall
+  box(5,.1,.6,M(0x3A2418,{roughness:.4}),9.5,2.9,-8.7);
+  [[8,0xC0C6CF],[9.5,0xFFC531],[11,0x7FE8FF]].forEach(([x,c],i)=>{box(.9,1.1,.1,M(c,{metalness:.9,roughness:.2}),x,3.55,-8.6);const tri=new T.Mesh(new T.ConeGeometry(.2,.35,3),new T.MeshStandardMaterial({color:0xD42A2A}));tri.rotation.z=-Math.PI/2;tri.position.set(x,3.55,-8.53);scene.add(tri)});
+  // framed Gerald posters
+  const poster=ctex(256,320,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"#3FD0C9");g.addColorStop(1,"#7B6CFF");x.fillStyle=g;x.fillRect(0,0,w,h);x.font="140px serif";x.textAlign="center";x.fillText("🦃",w/2,190);x.fillStyle="#fff";x.font="700 36px Fredoka, sans-serif";x.fillText("GOBBLE!",w/2,270)});
+  box(1.9,2.3,.08,M(0x1B1B2B),-9.5,3.2,-8.9); const pm=new T.Mesh(new T.PlaneGeometry(1.7,2.1),new T.MeshBasicMaterial({map:poster})); pm.position.set(-9.5,3.2,-8.85); scene.add(pm);
+
+  // plants (layered low-poly leaves)
+  const pot=M(0xF4EFE8,{roughness:.5}), leafA=M(0x3F9F5F,{flatShading:true}), leafB=M(0x2C7A48,{flatShading:true});
+  for(const [x,z] of [[13.6,-8.2],[-14,-8.2],[13.6,6.6],[-6,6.6],[0,6.6],[6,6.6]]){cyl(.45,.34,.8,pot,x,.4,z);for(let k=0;k<3;k++){const l=mk(new T.IcosahedronGeometry(.75-k*.14,0),k%2?leafB:leafA,x+Math.sin(k*2.1)*.18,1.3+k*.42,z+Math.cos(k*2.1)*.18);l.rotation.set(k,k*2,0)}}
+  // sofa corner
+  box(4,.06,2.2,M(0xD14D72,{roughness:1}),0,.03,-6.6); box(3.4,.5,1,M(0x3E3A8C,{roughness:.8}),0,.45,-5.4); box(3.4,.75,.3,M(0x3E3A8C,{roughness:.8}),0,.8,-4.95);
+  for(const s of [-1,1]) box(.3,.7,1,M(0x3E3A8C,{roughness:.8}),s*1.85,.6,-5.4);
+  sph(.28,M(0xFFB23F),-1,.85,-5.4); sph(.28,M(0x3FD0C9),1,.85,-5.4);
+
+  // Gerald on a pedestal (left end of the runner), waves at the camera
   const G=new T.Group(); G.position.set(-12.6,0,-.65); scene.add(G);
-  cyl(.9,1,.6,M(0xE7E2DA),0,.3,0,G);
-  const body=new T.Mesh(new T.SphereGeometry(.75,24,18),M(0x7A4A2A)); body.scale.set(1,1.1,.9); body.position.y=1.35; body.castShadow=true; G.add(body);
-  const fcols=[0xC8372D,0xE08A1E,0xF2B233,0xE08A1E,0xC8372D];
-  fcols.forEach((c,i)=>{const f=new T.Mesh(new T.SphereGeometry(.42,16,12),M(c)); f.scale.set(.6,1.5,.25); const a=(-60+i*30)*Math.PI/180; f.position.set(Math.sin(a)*.95,1.55+Math.cos(a)*.75,-.45); f.rotation.z=-a; f.castShadow=true; G.add(f)});
-  const head=new T.Mesh(new T.SphereGeometry(.36,20,16),M(0x8A5634)); head.position.set(0,2.35,.15); head.castShadow=true; G.add(head);
-  for(const s of [-1,1]){const e=new T.Mesh(new T.SphereGeometry(.12,12,10),M(0xffffff)); e.position.set(s*.14,2.42,.45); G.add(e); const p=new T.Mesh(new T.SphereGeometry(.06,10,8),M(0x111111)); p.position.set(s*.14,2.42,.55); G.add(p);}
-  const beak=new T.Mesh(new T.ConeGeometry(.08,.22,10),M(0xF2B233)); beak.rotation.x=Math.PI/2; beak.position.set(0,2.3,.55); G.add(beak);
-  const bow=new T.Mesh(new T.TorusGeometry(.12,.06,8,16),M(0x23935A)); bow.position.set(0,2.0,.5); bow.scale.set(1.8,1,1); G.add(bow);
-  W.gerald=G;
+  cyl(1,1.1,.6,M(0x2E2459,{roughness:.5}),0,.3,0,G,32); cyl(1.05,1.05,.06,trimM,0,.62,0,G,32);
+  const gb=new T.Group(); gb.position.y=.62; G.add(gb);
+  const body=sph(.75,M(0x7A4A2A),0,1.25,0,gb,28); body.scale.set(1,1.1,.9);
+  const belly=sph(.5,M(0xB06A3E),0,1.15,.35,gb,20); belly.scale.set(1,1.1,.5);
+  [0xC8372D,0xE08A1E,0xF2B233,0xE08A1E,0xC8372D].forEach((c,i)=>{const f=sph(.45,M(c),0,0,0,gb,16);f.scale.set(.6,1.6,.25);const an=(-64+i*32)*Math.PI/180;f.position.set(Math.sin(an)*1.0,1.4+Math.cos(an)*.8,-.45);f.rotation.z=-an});
+  const gh=new T.Group(); gh.position.set(0,2.2,.15); gb.add(gh);
+  sph(.42,M(0x8A5634),0,0,0,gh,24);
+  const geyes=[]; for(const s of [-1,1]){const e=new T.Group();e.position.set(s*.16,.08,.33);gh.add(e);sph(.13,M(0xffffff,{roughness:.3}),0,0,0,e,14);sph(.065,M(0x111111),0,0,.09,e,10);geyes.push(e)}
+  const bk=mk(new T.ConeGeometry(.09,.22,12),M(0xF2B233),0,-.06,.45,gh); bk.rotation.x=Math.PI/2;
+  const wt=sph(.07,M(0xE03A3A),.04,-.24,.38,gh,10); wt.scale.set(.8,1.8,.8);
+  const bowM=M(0x23935A); for(const s of [-1,1]){const c=mk(new T.ConeGeometry(.12,.24,12),bowM,s*.13,1.72,.66,gb);c.rotation.z=s*Math.PI/2}
+  const gw=[]; for(const s of [-1,1]){const w=new T.Group();w.position.set(s*.7,1.5,.05);gb.add(w);const wm=sph(.3,M(0x5E361E),0,-.3,0,w,14);wm.scale.set(.45,1.2,.8);gw.push(w)}
+  for(const s of [-1,1]) cyl(.04,.04,.4,M(0xF2B233),s*.25,.2,0,gb,8);
+  const gSpot=new T.SpotLight(0xFFE2B0,1.2,12,.35,.6,1.2); gSpot.position.set(-11,7,2); gSpot.target=G; scene.add(gSpot);
+  W.gerald=G; W.geraldParts={gh,gw,geyes};
 
-  // manager's glass office
-  const glass=new T.MeshStandardMaterial({color:0xBFE3FF,transparent:true,opacity:.22,roughness:.1,metalness:.1});
-  const frameM=M(0x6E7E8C);
-  box(6.2,2.4,.08,glass,-11.4,1.2,.9); box(.08,2.4,5.6,glass,-8.3,1.2,3.7);
-  box(6.2,.1,.12,frameM,-11.4,2.4,.9); box(.12,.1,5.6,frameM,-8.3,2.4,3.7);
-
-  // the travelling video: a glowing play-button cube
-  const pkg=new T.Group(); scene.add(pkg);
-  const pc=box(.7,.5,.7,M(0xF08A45,{emissive:0xF08A45,emissiveIntensity:.55}),0,0,0,pkg);
-  const tri=new T.Mesh(new T.ConeGeometry(.16,.28,3),new T.MeshBasicMaterial({color:0xffffff})); tri.rotation.z=-Math.PI/2; tri.position.set(0,0,.36); pkg.add(tri);
-  const pl=new T.PointLight(0xF08A45,1.2,5); pkg.add(pl);
-  pkg.position.set(-12.6,3.2,-.65); W.pkg=pkg; W.pkgTarget=pkg.position.clone();
+  // ceiling lamps (pendants) with glow
+  const lampM=M(0x1B1B2B,{roughness:.4,metalness:.6});
+  for(const [x,z] of [[-6,-4.5],[0,-4.5],[6,-4.5],[-6,3.2],[0,3.2],[6,3.2]]){cyl(.012,.012,3,lampM,x,8,z,scene,6);const sh=cyl(.18,.6,.5,lampM,x,6.4,z);sh.castShadow=false;sph(.17,new T.MeshBasicMaterial({color:0xFFE7B0}),x,6.15,z,scene,12);glow(0xFFD48A,2.2,x,6.05,z)}
 
   // desks + agents
-  const deskM=M(0xFAFAF7), legM=M(0x56616B), chairM=M(0x26313B), skin=[0xF1C9A5,0xC68C5C,0x8D5A3B,0xE5B48D,0xB57A50,0xF3D2B8,0x9B6643,0xD9A47A];
+  const skin=[0xF1C9A5,0xC68C5C,0x8D5A3B,0xE5B48D,0xB57A50,0xF3D2B8,0x9B6643,0xD9A47A], hairC=[0x2B1D14,0x111111,0x0E0A08,0xB5452B,0x3B2416,0x8A8A8A,0x1A1210,0x5A3A22];
+  const deskTop=M(0x5A3A26,{roughness:.35,metalness:.1}), legM=M(0x2A2F3A,{metalness:.7,roughness:.3}), chairM=M(0x22283A,{roughness:.6});
   AGENTS.forEach((a,i)=>{
     const g=new T.Group(); const [x,z]=a.pos; g.position.set(x,0,z); scene.add(g);
-    box(1.6,.1,2.6,deskM,0,1.0,0,g); for(const [dx,dz] of [[-.7,-1.2],[.7,-1.2],[-.7,1.2],[.7,1.2]]) box(.08,1,.08,legM,dx,.5,dz,g);
-    // monitor facing +x (toward the agent and the camera)
-    box(.12,.9,1.5,M(0x1D2A35),-.35,1.7,0,g); box(.1,.4,.1,legM,-.35,1.2,0,g);
+    // rug in the agent's colour
+    const rug=mk(new T.CircleGeometry(1,40),M(a.shirt,{roughness:1,transparent:true,opacity:.35}),-.3,.03,0,g); rug.rotation.x=-Math.PI/2; rug.scale.set(2.3,1.9,1); rug.castShadow=false;
+    box(1.7,.09,2.7,deskTop,0,1.0,0,g); box(1.72,.04,2.72,M(0x1B1B2B),0,.94,0,g);
+    for(const [dx,dz] of [[-.75,-1.25],[.75,-1.25],[-.75,1.25],[.75,1.25]]) box(.07,.95,.07,legM,dx,.47,dz,g);
+    // LED strip under the desk edge
+    const led=box(.04,.04,2.6,new T.MeshBasicMaterial({color:a.shirt}),-.86,.9,0,g); led.castShadow=false;
+    // two monitors facing the agent (who sits on the -x side, facing +x toward the camera)
     const sc=document.createElement("canvas"); sc.width=128; sc.height=256; const sx=sc.getContext("2d");
-    sx.fillStyle="#0E1A24"; sx.fillRect(0,0,128,256);
-    for(let k=0;k<22;k++){sx.fillStyle=["#7FD3FF","#F08A45","#3CC47F","#E6EDF3"][k%4]; sx.fillRect(10+(k*13)%30,8+k*11,30+((k*37)%60),5)}
+    sx.fillStyle="#0B1522"; sx.fillRect(0,0,128,256);
+    for(let k=0;k<22;k++){sx.fillStyle=["#7FD3FF","#F08A45","#3CC47F","#E6EDF3","#FF7AC6"][k%5]; sx.fillRect(8+(k*13)%30,8+k*11,28+((k*37)%60),5)}
     const st=new T.CanvasTexture(sc); st.wrapT=T.RepeatWrapping; st.repeat.set(1,.5);
     const screenM=new T.MeshBasicMaterial({map:st,color:0x334450});
-    const screen=new T.Mesh(new T.PlaneGeometry(1.36,.76),screenM); screen.rotation.y=Math.PI/2; screen.position.set(-.28,1.7,0); g.add(screen);
-    box(.5,.04,.9,M(0x2B3A4A),.25,1.07,0,g); // keyboard
-    const mug=cyl(.09,.08,.2,M(a.shirt),.3,1.15,.9,g);
-    // chair
-    const chair=new T.Group(); chair.position.set(1.35,0,0); g.add(chair);
-    cyl(.05,.05,.5,legM,0,.25,0,chair,8); box(.75,.12,.75,chairM,0,.55,0,chair); box(.12,.75,.75,chairM,.38,.95,0,chair);
-    // agent
-    const ag=new T.Group(); ag.position.set(1.25,0,0); g.add(ag);
-    const torso=new T.Mesh(T.CapsuleGeometry ? new T.CapsuleGeometry(.3,.45,6,12) : new T.CylinderGeometry(.3,.32,.9,16),M(a.shirt)); torso.position.y=1.15; torso.castShadow=true; ag.add(torso);
-    const hd=new T.Mesh(new T.SphereGeometry(.27,20,16),M(skin[i])); hd.position.y=1.82; hd.castShadow=true; ag.add(hd);
-    const hair=new T.Mesh(new T.SphereGeometry(.28,20,16,0,Math.PI*2,0,Math.PI/2),M([0x2B1D14,0x5A3A22,0x111111,0x8A5A2B][i%4])); hair.position.y=1.86; ag.add(hair);
-    const phones=new T.Mesh(new T.TorusGeometry(.3,.035,8,20,Math.PI),M(0x1D2A35)); phones.position.y=1.85; phones.rotation.y=Math.PI/2; ag.add(phones);
-    const arms=[]; for(const s of [-1,1]){const arm=box(.6,.12,.12,M(a.shirt),-.35,1.12,s*.3,ag); arms.push(arm)}
-    // status ring on the floor + a floating beacon
+    for(const dz of [-.48,.48]){const mon=new T.Group();mon.position.set(.45,1.55,dz);mon.rotation.y=dz<0?-.18:.18;g.add(mon);
+      box(.08,.62,.92,M(0x15181F,{metalness:.5,roughness:.4}),0,0,0,mon);const s=new T.Mesh(new T.PlaneGeometry(.84,.54),screenM);s.rotation.y=-Math.PI/2;s.position.set(-.045,0,0);mon.add(s)}
+    box(.06,.3,.06,legM,.45,1.2,0,g); box(.3,.03,.5,legM,.45,1.05,0,g);
+    box(.42,.03,.85,M(0xE8ECF2),-.25,1.06,0,g); // keyboard
+    cyl(.07,.06,.17,M(a.shirt),-.2,1.14,1.0,g,14); // mug
+    // desk lamp + small plant
+    cyl(.12,.14,.04,legM,.55,1.06,-1.1,g,14); const arm=box(.03,.5,.03,legM,.55,1.3,-1.1,g); arm.rotation.z=.3;
+    const hd2=cyl(.06,.16,.18,M(a.shirt,{roughness:.4}),.45,1.55,-1.1,g,14); hd2.rotation.z=-.9;
+    glow(0xFFE2B0,.6,.38,1.48,-1.1,g,.6);
+    cyl(.1,.08,.16,pot,.55,1.12,1.05,g,10); mk(new T.IcosahedronGeometry(.16,0),leafA,.55,1.3,1.05,g);
+    // chair (on wheels)
+    const chair=new T.Group(); chair.position.set(-1.25,0,0); g.add(chair);
+    cyl(.05,.05,.45,legM,0,.28,0,chair,8); for(let k=0;k<5;k++){const an=k/5*Math.PI*2;box(.4,.04,.06,legM,Math.cos(an)*.2,.06,Math.sin(an)*.2,chair).rotation.y=-an}
+    box(.75,.12,.75,chairM,0,.55,0,chair); box(.12,.85,.75,chairM,-.38,1.0,0,chair);
+    // the agent: rounded cartoon character facing +x
+    const ag=new T.Group(); ag.position.set(-1.2,0,0); ag.rotation.y=Math.PI/2; g.add(ag);
+    const torso=cyl(.3,.36,.78,M(a.shirt),0,1.05,-.05,ag,20); torso.scale.z=.8;
+    box(.3,.07,.06,M(0xffffff),0,1.38,.2,ag);
+    const head=new T.Group(); head.position.set(0,1.72,0); ag.add(head);
+    sph(.3,M(skin[i]),0,0,0,head,26); for(const s of [-1,1]) sph(.07,M(skin[i]),s*.29,-.02,0,head,10);
+    const hm=M(hairC[i],{roughness:.8}); const cap=mk(new T.SphereGeometry(.315,26,13,0,Math.PI*2,0,Math.PI*.52),hm,0,.02,-.02,head); cap.rotation.x=-.25;
+    if(i%4===1) box(.6,.48,.18,hm,0,-.2,-.2,head);
+    if(i%4===2) sph(.17,hm,0,.3,-.12,head,12);
+    const phones=mk(new T.TorusGeometry(.33,.035,8,22,Math.PI),M(0x1D2A35),0,.03,0,head); for(const s of [-1,1]) sph(.09,M(0x1D2A35),s*.32,0,0,head,10);
+    const eyes=[]; for(const s of [-1,1]){const e=new T.Group();e.position.set(s*.11,.04,.26);head.add(e);sph(.06,M(0xffffff,{roughness:.3}),0,0,0,e,12);sph(.032,M(0x1B1020),0,0,.04,e,10);eyes.push(e)}
+    for(const s of [-1,1]){const b=box(.11,.025,.03,M(hairC[i]),s*.11,.13,.27,head);b.rotation.z=s*-.12}
+    const mouth=box(.11,.028,.04,M(0x5A1E1E),0,-.12,.27,head);
+    const arms=[]; for(const s of [-1,1]){const am=new T.Group();am.position.set(s*.36,1.3,0);ag.add(am);const a1=box(.13,.13,.58,M(a.shirt),0,-.14,.26,am);a1.rotation.x=.55;sph(.08,M(skin[i]),0,-.3,.5,am,10);arms.push(am)}
+    // status ring on the floor + floating beacon
     const ringM=new T.MeshBasicMaterial({color:STATE_COL.idle,transparent:true,opacity:.85});
-    const ring=new T.Mesh(new T.RingGeometry(1.25,1.45,40),ringM); ring.rotation.x=-Math.PI/2; ring.position.set(.6,.03,0); g.add(ring);
+    const ring=new T.Mesh(new T.RingGeometry(1.25,1.45,48),ringM); ring.rotation.x=-Math.PI/2; ring.position.set(-.5,.05,0); g.add(ring);
     const beaconM=new T.MeshStandardMaterial({color:STATE_COL.idle,emissive:STATE_COL.idle,emissiveIntensity:.4});
-    const beacon=new T.Mesh(new T.OctahedronGeometry(.16,0),beaconM); beacon.position.set(1.25,2.55,0); g.add(beacon);
-    const glow=new T.PointLight(0x7FD3FF,0,3.2); glow.position.set(.2,1.8,0); g.add(glow);
-    // HTML label
+    const beacon=new T.Mesh(new T.OctahedronGeometry(.16,0),beaconM); beacon.position.set(-1.2,2.6,0); g.add(beacon);
+    const bglow=glow(STATE_COL.idle,.9,-1.2,2.6,0,g,.0);
+    const pl=new T.PointLight(0x7FD3FF,0,3.2); pl.position.set(-.2,1.8,0); g.add(pl);
     const tag=document.createElement("div"); tag.className="tag"; tag.innerHTML=`<b>${esc(a.name)}</b><span class="chip"><span class="l">Off duty</span> <span class="t"></span></span>`;
     $("labels").appendChild(tag);
-    W.agents.push({a,g,ag,arms,hd,screenM,st,ringM,beacon,beaconM,glow,tag,state:"idle",anchor:new T.Vector3(x+1.25,3.0,z)});
+    W.agents.push({a,g,ag,arms,hd:head,eyes,mouth,screenM,st,ringM,beacon,beaconM,bglow,glow:pl,tag,state:"idle",anchor:new T.Vector3(x-1.2,3.05,z)});
   });
 
-  // camera control: isometric orbit, drag to turn
+  // the travelling video: a glowing play-button cube with a light and halo
+  const pkg=new T.Group(); scene.add(pkg);
+  box(.7,.5,.7,M(0xFF2D55,{emissive:0xFF2D55,emissiveIntensity:.7,roughness:.3}),0,0,0,pkg);
+  const tri=new T.Mesh(new T.ConeGeometry(.16,.28,3),new T.MeshBasicMaterial({color:0xffffff})); tri.rotation.z=-Math.PI/2; tri.position.set(0,0,.36); pkg.add(tri);
+  glow(0xFF5D7F,2.2,0,0,0,pkg,.9); pkg.add(new T.PointLight(0xFF5D7F,1.4,6));
+  pkg.position.set(-12.6,3.2,-.65); W.pkg=pkg; W.pkgTarget=pkg.position.clone();
+
+  // floating dust in the light
+  const N=220, pos=new Float32Array(N*3); for(let i=0;i<N;i++){pos[i*3]=((i*7.31)%30)-15;pos[i*3+1]=((i*3.17)%6)+.3;pos[i*3+2]=((i*5.77)%17)-9}
+  const dustG=new T.BufferGeometry(); dustG.setAttribute("position",new T.BufferAttribute(pos,3));
+  const dust=new T.Points(dustG,new T.PointsMaterial({color:0xFFF1D0,size:.07,transparent:true,opacity:.6,depthWrite:false,blending:T.AdditiveBlending})); scene.add(dust);
+
+  // camera: perspective orbit, drag to turn
   let az=Math.PI/4, targetAz=az, drag=null;
   canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,az:targetAz};canvas.setPointerCapture(e.pointerId)});
   canvas.addEventListener("pointermove",e=>{if(drag)targetAz=drag.az-(e.clientX-drag.x)*0.006});
   canvas.addEventListener("pointerup",()=>drag=null); canvas.addEventListener("pointercancel",()=>drag=null);
-  function resize(){
-    const w=canvas.clientWidth,h=canvas.clientHeight; r.setSize(w,h,false);
-    const asp=w/h, narrow=w<600; let hw=narrow?13:18.5, hh=hw/asp; const minH=narrow?6:11; if(hh<minH){hh=minH;hw=hh*asp}
-    cam.left=-hw;cam.right=hw;cam.top=hh;cam.bottom=-hh;cam.updateProjectionMatrix();
-  }
+  let camDist=48;
+  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight; r.setSize(w,h,false); cam.aspect=w/h; const narrow=w/h<1; cam.fov=narrow?50:28; camDist=narrow?25:Math.max(31,40-w/h*4); cam.updateProjectionMatrix()}
   addEventListener("resize",resize); resize();
   const v=new T.Vector3(), clock=new T.Clock();
   function frame(){
     const t=clock.getElapsedTime(), dt=Math.min(clock.getDelta(),.05);
-    if(!drag && !reduced) targetAz+= (Math.PI/4+Math.sin(t*.12)*.18-targetAz)*.004;
+    if(!drag && !reduced) targetAz+= (Math.PI/4+Math.sin(t*.12)*.22-targetAz)*.004;
     az+=(targetAz-az)*.08;
-    cam.position.set(Math.cos(az)*40,32,Math.sin(az)*40); cam.lookAt(0,0,-1.2);
-    // agents
+    cam.position.set(Math.cos(az)*camDist,camDist*.66,Math.sin(az)*camDist-1); cam.lookAt(-.8,.6,-1.6);
     W.agents.forEach((o,i)=>{
-      const work=o.state==="working";
+      const work=o.state==="working", k=i*1.7;
+      const blink=((t+k*.37)%4.2)<.12?.1:1; o.eyes.forEach(e=>e.scale.y=blink);
       if(!reduced){
-        o.ag.position.y = work ? Math.abs(Math.sin(t*6+i))*.04 : 0;
-        o.arms.forEach((arm,k)=>arm.position.y=1.12+(work?Math.sin(t*18+k*Math.PI)*.04:0));
-        o.hd.rotation.y = work ? Math.sin(t*1.5+i)*.25 : Math.sin(t*.4+i)*.1;
+        o.ag.position.y = work ? Math.abs(Math.sin(t*6+i))*.035 : Math.sin(t*1.2+k)*.01;
+        o.arms.forEach((arm,j)=>arm.rotation.x=work?Math.sin(t*18+j*Math.PI)*.12:Math.sin(t*.8+k)*.02);
+        o.hd.rotation.y = work ? Math.sin(t*1.5+i)*.25 : Math.sin(t*.4+i)*.18;
+        o.hd.rotation.x = work ? -.12+Math.sin(t*2+k)*.04 : 0;
+        o.mouth.scale.y = work ? 1+Math.abs(Math.sin(t*7+k))*1.5 : 1;
         if(work) o.st.offset.y=(o.st.offset.y+dt*.25)%1;
-        o.beacon.rotation.y=t*2; o.beacon.position.y=2.55+Math.sin(t*2+i)*.08;
+        o.beacon.rotation.y=t*2; o.beacon.position.y=2.6+Math.sin(t*2+i)*.08; o.bglow.position.y=o.beacon.position.y;
       }
+      o.bglow.material.opacity = work ? .75+Math.sin(t*6)*.15 : (o.state==="done"?.35:0);
+      o.bglow.material.color.copy(o.beaconM.color);
       o.glow.intensity = work ? 1.4+Math.sin(t*8)*.3 : 0;
       o.screenM.color.setHex(work?0xffffff:(o.state==="done"?0x8aa0ad:0x334450));
       v.copy(o.anchor).project(cam);
       o.tag.style.left=((v.x+1)/2*canvas.clientWidth)+"px"; o.tag.style.top=((1-v.y)/2*canvas.clientHeight)+"px";
     });
-    // video package glides to the active desk
     if(W.pkg){ W.pkg.position.lerp(W.pkgTarget,.03); if(!reduced){W.pkg.rotation.y=t*1.2; W.pkg.children[0].position.y=Math.sin(t*3)*.12;} }
     dash.forEach((d,k)=>d.material.emissiveIntensity=.25+.6*Math.max(0,Math.sin(t*3-k*.6)));
-    if(W.gerald && !reduced) W.gerald.rotation.y=Math.sin(t*.8)*.35;
+    if(!reduced){
+      const P=W.geraldParts; W.gerald.rotation.y=Math.sin(t*.6)*.3+.5;
+      P.gw[1].rotation.z=.4+Math.abs(Math.sin(t*3))*1.4; P.gw[0].rotation.z=-.1+Math.sin(t*1.3)*.05;
+      P.gh.rotation.z=Math.sin(t*1.5)*.08; P.geyes.forEach(e=>e.scale.y=((t%3.7)<.12)?.1:1);
+      const p=dust.geometry.attributes.position; for(let i=0;i<N;i++){let y=p.getY(i)+dt*.08;if(y>6.3)y=.3;p.setY(i,y);p.setX(i,p.getX(i)+Math.sin(t*.3+i)*.002)} p.needsUpdate=true;
+      signLight.intensity=.8+Math.sin(t*2.3)*.1+(Math.sin(t*17)>.97?-.5:0);
+    }
     r.render(scene,cam); requestAnimationFrame(frame);
   }
   W.ok=true; $("fallback").remove(); frame();
@@ -305,6 +385,7 @@ function render(run,report){
 function parseCSV(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}if(f||r.length){r.push(f);rows.push(r)}const h=rows.shift()||[];return rows.filter(x=>x.length>1).map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]||""])))}
 function shelf(csv){
   const rows=parseCSV(csv).reverse().slice(0,8);
+  if(W.wall){const up=rows.find(r=>r.upload_status==="uploaded");try{W.wall(up)}catch(e){}}
   $("shelf").innerHTML=rows.map(r=>{
     const up=r.upload_status==="uploaded";
     const chip=up?'<span class="chip done">On YouTube</span>':'<span class="chip failed">Not posted</span>';
