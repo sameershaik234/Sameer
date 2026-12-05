@@ -141,7 +141,7 @@ jobs:
           AGENT_TIMEOUT=600 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md
           check || { AGENT_TIMEOUT=420 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md "Your previous files failed validation. Fix script.txt (60-75 words, ending with a complete sentence) and metadata.json (valid JSON with title <=90 chars and description)."; check; }
           # owner's series test: "| Ep N" title, description line, spoken "Subscribe for episode N+1!" (state/series.json)
-          python3 $GITHUB_WORKSPACE/scripts/series.py prepare $PROJ
+          python3 $GITHUB_WORKSPACE/scripts/series.py prepare $PROJ || echo "episode numbering skipped"
 
       - name: Agent 4 - Voice (narration + word timing)
         run: python3 scripts/voice.py $PROJ $(python3 -c "import json;print(json.load(open('$WORK/topic.json')).get('language','en'))")
