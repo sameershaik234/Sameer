@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerald Team Standup</title>
+<style>
+:root{--bg:#101418;--panel:#1B2128;--tile:#232B34;--ink:#EEF2F6;--muted:#9AA7B4;--accent:#F08A45;--ok:#3CC47F;--bad:#F06A5F;--line:#2E3843}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#EEF1F4;--panel:#FFFFFF;--tile:#FFFFFF;--ink:#16202A;--muted:#5B6874;--line:#D6DDE4}}
+:root[data-theme="light"]{--bg:#EEF1F4;--panel:#FFFFFF;--tile:#FFFFFF;--ink:#16202A;--muted:#5B6874;--line:#D6DDE4}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:700}
+header .sub{color:var(--muted);font-size:13px}
+header a{color:var(--muted);font-size:13px;margin-left:auto}
+.rec{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.rec i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.rec.on i{background:var(--bad);box-shadow:0 0 0 4px rgba(240,106,95,.2)}
+main{flex:1;display:flex;gap:12px;padding:0 16px 12px;min-height:0}
+#grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));grid-auto-rows:minmax(150px,1fr);gap:10px;align-content:start}
+.tile{position:relative;background:var(--tile);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 10px 34px;transition:box-shadow .2s,border-color .2s;min-height:150px}
+.tile.talk{border-color:var(--accent);box-shadow:0 0 0 3px rgba(240,138,69,.45)}
+.av{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:34px;position:relative}
+.tile.talk .av::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--accent);animation:pulse 1s ease-out infinite}
+@keyframes pulse{from{transform:scale(.92);opacity:1}to{transform:scale(1.18);opacity:0}}
+@media (prefers-reduced-motion: reduce){.tile.talk .av::after{animation:none}}
+.nm{position:absolute;left:10px;bottom:8px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.st{position:absolute;right:10px;bottom:9px;font-size:11px;color:var(--muted)}
+.st b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}
+.bars{display:none;gap:2px;align-items:end;height:12px}
+.tile.talk .bars{display:flex}
+.bars span{width:3px;background:var(--accent);border-radius:2px;animation:eq .6s ease-in-out infinite alternate}
+.bars span:nth-child(2){animation-delay:.2s}.bars span:nth-child(3){animation-delay:.4s}
+@keyframes eq{from{height:3px}to{height:12px}}
+.you .av{background:#3A4652;font-size:22px;font-weight:700;color:#fff}
+aside{width:330px;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:0}
+aside h2{font-size:14px;margin:0;padding:12px 14px;border-bottom:1px solid var(--line)}
+#log{flex:1;overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:10px}
+.msg .who{font-size:12px;font-weight:700}
+.msg .t{font-size:11px;color:var(--muted);font-weight:400;margin-left:6px}
+.msg .tx{font-size:14px}
+.msg a{color:var(--accent)}
+#ask{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+#ask input{flex:1;min-width:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit}
+#cap{min-height:48px;text-align:center;padding:6px 16px;font-size:17px}
+#cap b{color:var(--accent)}
+footer{display:flex;justify-content:center;gap:10px;padding:8px 16px 16px;flex-wrap:wrap}
+button{font:inherit;border:0;border-radius:999px;padding:11px 18px;cursor:pointer;background:var(--tile);color:var(--ink);border:1px solid var(--line);display:inline-flex;align-items:center;gap:8px}
+button.primary{background:var(--accent);color:#1B0F08;border-color:var(--accent);font-weight:700}
+button.leave{background:var(--bad);color:#fff;border-color:var(--bad)}
+button.on{background:var(--accent);color:#1B0F08}
+button:disabled{opacity:.5;cursor:default}
+#ask button{padding:9px 12px}
+@media (max-width:820px){html,body{height:auto}body{display:block}main{flex-direction:column}aside{width:auto;height:320px}
+ #grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:118px}.tile{min-height:118px;padding-bottom:30px}.av{width:56px;height:56px;font-size:26px}
+ .st .lbl{display:none}#cap{font-size:15px}footer{position:sticky;bottom:0;background:var(--bg);padding-top:10px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🦃 Gerald Team Standup</h1>
+  <span class="rec" id="rec"><i></i><span id="recT">Not started</span></span>
+  <span class="sub" id="when"></span>
+  <a href="./">← Back to the studio</a>
+</header>
+<main>
+  <div id="grid"></div>
+  <aside>
+    <h2>Meeting notes</h2>
+    <div id="log"><div class="msg"><div class="tx" style="color:var(--muted)">Press <b>Start standup</b>. Every agent gives today's update out loud, then the Manager wraps up. Ask questions below or with the mic, e.g. "how many videos today?", "what's next?", "Instagram?", "any problems?"</div></div></div>
+    <form id="ask"><input id="q" placeholder="Ask the team…" autocomplete="off"><button type="submit">Ask</button></form>
+  </aside>
+</main>
+<div id="cap"></div>
+<footer>
+  <button class="primary" id="start">▶ Start standup</button>
+  <button id="mic" title="Ask with your voice">🎤 Ask by voice</button>
+  <button id="mute">🔊 Sound on</button>
+  <button class="leave" id="leave">End</button>
+</footer>
+<script>
+const REPO="sameershaik234/Sameer",BRANCH="youtube-ai-team",API="https://api.github.com/repos/"+REPO,RAW=`https://raw.githubusercontent.com/${REPO}/${BRANCH}/`;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AG=[
+ {id:"res",name:"Researcher",emoji:"🔎",col:"#3E7CB1",step:"Agent 1",pitch:1.05,rate:1.05},
+ {id:"scr",name:"Script writer",emoji:"✍️",col:"#8E5BB5",step:"Agent 2",pitch:1.25,rate:1.05},
+ {id:"voi",name:"Voice actor",emoji:"🎙️",col:"#D14D72",step:"Agent 4 - Voice",pitch:.9,rate:1},
+ {id:"ani",name:"Animator",emoji:"🎨",col:"#E08A1E",step:"Agent 3",pitch:1.15,rate:1.08},
+ {id:"mus",name:"Composer",emoji:"🎵",col:"#2A9D8F",step:"Agent 4 - Sound",pitch:1,rate:1},
+ {id:"qa",name:"Quality checker",emoji:"✅",col:"#4C9A2A",step:"Agent 5",pitch:.85,rate:.98},
+ {id:"up",name:"Uploader",emoji:"🚀",col:"#C8372D",step:"Agent 6",pitch:1.1,rate:1.06},
+ {id:"man",name:"Manager",emoji:"🦃",col:"#2F3E4E",step:null,pitch:.8,rate:.97},
+];
+$("grid").innerHTML=AG.map(a=>`<div class="tile" id="t-${a.id}"><div class="av" style="background:${a.col}">${a.emoji}</div><div class="nm"><span class="bars"><span></span><span></span><span></span></span>${a.name}</div><div class="st" id="s-${a.id}"></div></div>`).join("")+
+ `<div class="tile you"><div class="av">You</div><div class="nm">You (owner)</div><div class="st"><span class="lbl">🎤 ask anytime</span></div></div>`;
+
+const D={};
+const ist=d=>new Date(d).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",hour12:true});
+const istDay=d=>new Date(d).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+const mins=(a,b)=>Math.max(1,Math.round((new Date(b)-new Date(a))/60000));
+function csv(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'&&t[i+1]=='"'){f+='"';i++}else if(c=='"')q=false;else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}if(f||r.length){r.push(f);rows.push(r)}const h=rows.shift()||[];return rows.filter(x=>x.length>1).map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]??""])))}
+async function j(u){const r=await fetch(u,{headers:{Accept:"application/vnd.github+json"}});if(!r.ok)throw new Error(r.status);return r.json()}
+async function txt(u){const r=await fetch(u+"?t="+Date.now());if(!r.ok)throw new Error(r.status);return r.text()}
+const SLOTS=[[9,17],[14,47],[20,17]];
+function nextSlot(){const now=new Date();const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:false}).format(now).split(":").map(Number);const m=p[0]*60+p[1];for(const [h,mm] of SLOTS)if(h*60+mm>m)return{h,mm,today:true};return{h:9,mm:17,today:false}}
+const fmtSlot=s=>`${(s.h%12)||12}:${String(s.mm).padStart(2,"0")} ${s.h<12?"AM":"PM"}${s.today?"":" tomorrow"}`;
+
+async function load(){
+  const out={};
+  try{out.videos=csv(await txt(RAW+"state/videos.csv"))}catch(e){out.videos=[]}
+  try{out.insta=csv(await txt(RAW+"state/instagram.csv"))}catch(e){out.insta=[]}
+  try{
+    const runs=(await j(API+"/actions/workflows/team.yml/runs?per_page=6")).workflow_runs;
+    for(const r of runs){const js=(await j(API+"/actions/runs/"+r.id+"/jobs")).jobs;const mk=js.find(x=>x.name==="make-short");if(mk&&mk.conclusion!=="skipped"){out.run=r;out.steps=mk.steps||[];out.running=mk.status!=="completed";break}}
+  }catch(e){out.apiErr=true}
+  try{
+    const files=(await j(API+"/contents/reports?ref="+BRANCH)).filter(f=>/\.md$/.test(f.name)).sort((a,b)=>a.name<b.name?1:-1);
+    if(files[0]){out.reportName=files[0].name.replace(".md","");out.report=await txt(RAW+"reports/"+files[0].name)}
+  }catch(e){}
+  Object.assign(D,out);
+  const today=istDay(Date.now());
+  D.todays=D.videos.filter(v=>v.finished_at&&istDay(v.finished_at+"Z")===today);
+  D.upToday=D.todays.filter(v=>v.upload_status==="uploaded");
+  D.last=D.videos.filter(v=>v.upload_status==="uploaded").slice(-1)[0]||D.videos.slice(-1)[0];
+  D.postedIG=D.insta.filter(r=>r.status==="posted");
+  $("when").textContent="Data from GitHub · "+ist(Date.now())+" IST";
+  for(const a of AG){const s=step(a);$("s-"+a.id).innerHTML=s?`<b style="background:${s.conclusion==="success"?"var(--ok)":s.status==="in_progress"?"var(--accent)":s.conclusion==="failure"?"var(--bad)":"var(--muted)"}"></b><span class="lbl">${s.status==="in_progress"?"working":s.conclusion==="success"?"done":s.conclusion||s.status}</span>`:""}
+}
+const step=a=>a.step&&D.steps?D.steps.find(s=>s.name.startsWith(a.step)):null;
+const stepLine=(a,doneTxt)=>{const s=step(a);if(!s)return"";if(s.status==="in_progress")return" I'm working on it right now.";if(s.status!=="completed")return" I'm waiting for my turn.";if(s.conclusion==="success")return" "+doneTxt.replace("{m}",mins(s.started_at,s.completed_at));if(s.conclusion==="failure")return" My step failed on the last run, the team will retry.";return""};
+function clean(t){return String(t||"").replace(/\p{Extended_Pictographic}|️/gu,"").trim()}
+function lines(){
+  const L=D.last||{}, n=nextSlot(), up=D.upToday.length;
+  const reportBits=(()=>{if(!D.report)return null;const g=k=>{const m=D.report.match(new RegExp("\\*\\*"+k+"[^*]*\\*\\*\\s*([^\\n]+)"));return m?m[1].replace(/\*\*/g,"").replace(/https?:\/\/\S+/g,"").trim():""};return{last:g("Last 24 hours"),totals:g("Channel totals"),plan:g("Plan for tomorrow"),problems:g("Problems")}})();
+  return [
+   ["res",`Good ${greet()}! Researcher here. ${L.topic?`Latest story I picked: ${clean(L.topic).split(/[.;]/)[0]}.`:"I haven't picked a story yet today."}${stepLine(AG[0],"Research took {m} minutes.")}`],
+   ["scr",`Script writer. ${L.title?`I wrote "${clean(L.title)}".`:"No script yet."} I keep it under 40 seconds with a funny twist at the end.${stepLine(AG[1],"")}`],
+   ["voi",`Voice actor. I recorded the narration and timed every word for the captions.${stepLine(AG[2],"Done in {m} minutes.")}`],
+   ["ani",`Animator. I animate Gerald with walking, jumping, panicking and talking moves, scene by scene.${stepLine(AG[3],"The last video took me {m} minutes.")}`],
+   ["mus",`Composer. I add original background music and cartoon sound effects, all made in code, so there are no copyright claims.${stepLine(AG[4],"")}`],
+   ["qa",`Quality checker. ${L.qa_score?`Last video scored ${L.qa_score} out of 10${L.qa_pass==="True"?" and passed.":" and did not pass."}`:"Nothing to check yet."}${stepLine(AG[5],"")}`],
+   ["up",`Uploader. Today ${up} of 3 videos are on YouTube.${L.upload_status==="uploaded"?` The latest is "${clean(L.title)}".`:""} ${D.postedIG.length?`I also posted ${D.postedIG.length} Reel${D.postedIG.length>1?"s":""} to Instagram so far.`:"Instagram posting is set up."} Next video is due at ${fmtSlot(n)}.${D.running?" A video is being made right now.":""}`],
+   ["man",reportBits?`Manager wrapping up. From my report for ${D.reportName}: ${reportBits.last} ${reportBits.totals?"Channel: "+reportBits.totals+".":""} Plan: ${reportBits.plan} That's the standup, thanks everyone!`:`Manager wrapping up. ${up} of 3 videos are done today, and the next one is due at ${fmtSlot(n)}. Thanks everyone!`],
+  ];
+}
+function greet(){const h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",hour12:false}).format(new Date());return h<12?"morning":h<17?"afternoon":"evening"}
+
+// ---------- speech ----------
+let muted=false,voices=[],queue=[],playing=false,stopFlag=false;
+const synth=window.speechSynthesis;
+function loadVoices(){if(!synth)return;voices=synth.getVoices().filter(v=>/^en/i.test(v.lang));voices.sort((a,b)=>(/IN/.test(b.lang)-/IN/.test(a.lang)))}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
+function addLog(id,text){const a=AG.find(x=>x.id===id);const el=document.createElement("div");el.className="msg";
+  el.innerHTML=`<div class="who" style="color:${a?a.col:"var(--ink)"}">${a?a.emoji+" "+a.name:"You"}<span class="t">${ist(Date.now())}</span></div><div class="tx">${esc(text)}</div>`;
+  $("log").appendChild(el);$("log").scrollTop=1e9}
+function say(id,text){return new Promise(res=>{
+  document.querySelectorAll(".tile").forEach(t=>t.classList.remove("talk"));
+  const tile=$("t-"+id);if(tile)tile.classList.add("talk");
+  const a=AG.find(x=>x.id===id);$("cap").innerHTML=`<b>${esc(a.name)}:</b> ${esc(text)}`;addLog(id,text);
+  let done=false;const end=()=>{if(done)return;done=true;tile&&tile.classList.remove("talk");res()};
+  setTimeout(end,2500+text.length*110);   // some browsers never fire onend
+  if(muted||!synth){setTimeout(end,Math.min(9000,1200+text.length*45));return}
+  const u=new SpeechSynthesisUtterance(text);const i=AG.indexOf(a);
+  if(voices.length)u.voice=voices[i%voices.length];u.pitch=a.pitch;u.rate=a.rate;u.onend=end;u.onerror=end;synth.speak(u);
+})}
+async function run(list){stopFlag=false;$("start").disabled=true;$("rec").classList.add("on");$("recT").textContent="Live";
+  for(const [id,t] of list){if(stopFlag)break;await say(id,t);await new Promise(r=>setTimeout(r,350))}
+  $("start").disabled=false;$("rec").classList.remove("on");$("recT").textContent="Ended";$("cap").textContent="";}
+$("start").onclick=async()=>{$("start").textContent="Loading…";await load();$("start").textContent="▶ Start again";run(lines())};
+$("leave").onclick=()=>{stopFlag=true;synth&&synth.cancel();document.querySelectorAll(".tile").forEach(t=>t.classList.remove("talk"));$("cap").textContent="";$("rec").classList.remove("on");$("recT").textContent="Ended";$("start").disabled=false};
+$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔇 Sound off":"🔊 Sound on";if(muted&&synth)synth.cancel()};
+
+// ---------- questions ----------
+async function answer(q){
+  addLog(null,q);if(!D.videos)await load();
+  const s=q.toLowerCase(),L=D.last||{},n=nextSlot();
+  let r;
+  if(/insta|reel/.test(s))r=["up",D.postedIG.length?`I've posted ${D.postedIG.length} Reel${D.postedIG.length>1?"s":""} to Instagram. Latest: ${D.postedIG.slice(-1)[0].instagram_url||"no link"}. New Shorts get posted at 10:41 AM, 4:41 PM and 10:41 PM.`:"No Reels posted yet."];
+  else if(/how many|today|count/.test(s))r=["up",`Today ${D.upToday.length} of 3 videos are uploaded: ${D.upToday.map(v=>'"'+clean(v.title)+'"').join(", ")||"none yet"}.`];
+  else if(/next|when|due|schedule/.test(s))r=["up",`Next video is due at ${fmtSlot(n)} IST.${D.running?" One is being made right now.":""}`];
+  else if(/problem|error|fail|issue|wrong/.test(s)){const bad=D.videos.slice(-6).filter(v=>v.upload_status!=="uploaded");const m=(D.report||"").match(/\*\*Problems:\*\*\s*([^\n]+)/);r=["man",bad.length?`${bad.length} recent run${bad.length>1?"s":""} didn't upload: ${bad.map(v=>v.reason||v.upload_status).join("; ")}.`:(m?m[1].replace(/\*\*/g,""):"No problems right now.")]}
+  else if(/view|sub|grow|channel|total/.test(s)){const m=(D.report||"").match(/\*\*Channel totals:\*\*\s*([^\n]+)/);r=["man",m?m[1].replace(/\*\*/g,""):"I'll have the channel numbers in my next report."]}
+  else if(/best|work|top/.test(s)){const m=(D.report||"").match(/\*\*What's working[^*]*\*\*\s*([^\n]+)/);r=["man",m?m[1].replace(/\*\*/g,"").split(/(?<=\.)\s/).slice(0,2).join(" "):"Not enough data yet."]}
+  else if(/plan|tomorrow/.test(s)){const m=(D.report||"").match(/\*\*Plan for tomorrow:\*\*\s*([^\n]+)/);r=["man",m?m[1].replace(/\*\*/g,""):"Three Shorts, spaced 4 hours or more apart."]}
+  else if(/story|topic|research/.test(s))r=["res",L.topic?`Latest story: ${clean(L.topic)}`:"No story picked yet."];
+  else if(/script|title|write/.test(s))r=["scr",L.title?`Latest title: "${clean(L.title)}".`:"No script yet."];
+  else if(/quality|qa|score/.test(s))r=["qa",L.qa_score?`Last score ${L.qa_score} out of 10.`:"Nothing checked yet."];
+  else if(/link|latest|last|video|youtube/.test(s))r=["up",L.youtube_url?`Latest video: "${clean(L.title)}" at ${L.youtube_url}`:"No upload yet."];
+  else if(/music|sound/.test(s))r=["mus","Every video gets original music in one of four styles, bouncy, march, sneaky or party, plus up to a dozen cartoon sound effects."];
+  else if(/anim|motion|draw/.test(s))r=["ani","I use Gerald's rig with 16 moves and 7 moods, and every scene has at least two actions on the key words."];
+  else r=["man","I can answer: how many videos today, what's next, Instagram, problems, channel numbers, what's working, the plan, the latest video, story, script, quality, music or animation. For anything else, ask Claude in your chat."];
+  await say(r[0],r[1]);
+}
+$("ask").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(q){$("q").value="";answer(q)}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){$("mic").disabled=true;$("mic").title="Voice questions need Chrome or Edge"}
+else $("mic").onclick=()=>{const r=new SR();r.lang="en-IN";r.interimResults=false;$("mic").classList.add("on");$("mic").textContent="🎤 Listening…";
+  r.onresult=e=>answer(e.results[0][0].transcript);r.onend=()=>{$("mic").classList.remove("on");$("mic").textContent="🎤 Ask by voice"};r.onerror=r.onend;synth&&synth.cancel();r.start()};
+load().catch(()=>{});
+</script>
+</body>
+</html>
