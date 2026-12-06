@@ -50,7 +50,7 @@ if ep:
     # drop in from above with a little bounce (ease-out-back), then fade away at ~2.8 s
     q = "min(1,max(0,(t-0.1)/0.45))"
     e = "(1+2.70158*pow(%s-1,3)+1.70158*pow(%s-1,2))" % (q, q)
-    y0 = 67 * k
+    y0 = 45 * k
     add("episode.png", ",fade=t=out:st=2.8:d=0.3:alpha=1",
         "x='(W-w)/2':y='%.1f-(1-%s)*(%.1f+h)':enable='lte(t,3.15)'" % (y0, e, y0))
 wm_start = 3.0 if ep else 0.0

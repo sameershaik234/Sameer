@@ -176,6 +176,8 @@ jobs:
           python3 scripts/sfx.py $PROJ/videos/daily/out/final.mp4 $PROJ/videos/daily/timeline.json $WORK/with_sfx.mp4 ${{ github.run_id }} \
             || cp $PROJ/videos/daily/out/final.mp4 $WORK/with_sfx.mp4
           python3 scripts/music.py $WORK/with_sfx.mp4 $WORK/final.mp4 ${{ github.run_id }} $(python3 -c "import json;print(json.load(open('$PROJ/metadata.json')).get('music_style',''))" 2>/dev/null)
+          # zoom punches, flashes, shakes and confetti on the sound effects + a brighter colour grade (never blocks the video)
+          NODE_PATH=$HOME/.cache/yt-video/node_modules python3 scripts/fx.py $WORK/final.mp4 $WORK/with_sfx.mp4.sfx.json || echo "effects skipped"
           # EPISODE badge, channel watermark and the SUBSCRIBE end card (never blocks the video)
           NODE_PATH=$HOME/.cache/yt-video/node_modules python3 scripts/brand.py $WORK/final.mp4 $PROJ/metadata.json || echo "branding skipped"
 
@@ -207,6 +209,7 @@ jobs:
           timeout 1800 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final
           python3 $GITHUB_WORKSPACE/scripts/sfx.py videos/daily/out/final.mp4 videos/daily/timeline.json $WORK/with_sfx.mp4 ${{ github.run_id }} || cp videos/daily/out/final.mp4 $WORK/with_sfx.mp4
           python3 $GITHUB_WORKSPACE/scripts/music.py $WORK/with_sfx.mp4 $WORK/final.mp4 ${{ github.run_id }} $(python3 -c "import json;print(json.load(open('$PROJ/metadata.json')).get('music_style',''))" 2>/dev/null)
+          NODE_PATH=$HOME/.cache/yt-video/node_modules python3 $GITHUB_WORKSPACE/scripts/fx.py $WORK/final.mp4 $WORK/with_sfx.mp4.sfx.json || echo "effects skipped"
           NODE_PATH=$HOME/.cache/yt-video/node_modules python3 $GITHUB_WORKSPACE/scripts/brand.py $WORK/final.mp4 $PROJ/metadata.json || echo "branding skipped"
           if review; then echo "pass=true" >> $GITHUB_OUTPUT; else echo "pass=false" >> $GITHUB_OUTPUT; fi
 
