@@ -193,7 +193,7 @@ jobs:
           AGENT_TIMEOUT=2400 bash $GITHUB_WORKSPACE/scripts/agent.sh $WORK/visuals.md || true
           cp $GITHUB_WORKSPACE/branding/gerald-kit.js $GITHUB_WORKSPACE/branding/gerald3d-kit.js $GITHUB_WORKSPACE/branding/three.min.js videos/daily/ 2>/dev/null || true
           test -f videos/daily/script.json && test -f videos/daily/timeline.json
-          timeout 1800 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final
+          timeout 3000 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final $([ "$LOOK" = "3d" ] && echo "--sub 1")
 
       - name: Agent 4 - Sound effects and music bed (original, synthesised) under the voice
         run: |
@@ -232,7 +232,7 @@ jobs:
           open(p,'w').write(s.replace('QA_FEEDBACK','The project videos/daily already exists. Do not re-init. The QA agent REJECTED the last render. Fix exactly these problems, then re-check:\n'+sys.argv[1]))
           PY
           AGENT_TIMEOUT=1800 bash $GITHUB_WORKSPACE/scripts/agent.sh $WORK/visuals.md || true
-          timeout 1800 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final
+          timeout 3000 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final $([ "$LOOK" = "3d" ] && echo "--sub 1")
           python3 $GITHUB_WORKSPACE/scripts/sfx.py videos/daily/out/final.mp4 videos/daily/timeline.json $WORK/with_sfx.mp4 ${{ github.run_id }} || cp videos/daily/out/final.mp4 $WORK/with_sfx.mp4
           python3 $GITHUB_WORKSPACE/scripts/music.py $WORK/with_sfx.mp4 $WORK/final.mp4 ${{ github.run_id }} $(python3 -c "import json;print(json.load(open('$PROJ/metadata.json')).get('music_style',''))" 2>/dev/null)
           NODE_PATH=$HOME/.cache/yt-video/node_modules python3 $GITHUB_WORKSPACE/scripts/fx.py $WORK/final.mp4 $WORK/with_sfx.mp4.sfx.json || echo "effects skipped"
