@@ -114,6 +114,8 @@ jobs:
           sed -i 's/Math.abs(da\[i + 2\] - db\[i + 2\])) > 6) n++/Math.abs(da[i + 2] - db[i + 2])) > 32) n++/' $PROJ/.claude/skills/yt-video/engine/check_page.cjs
           # WebGL on the CPU (SwiftShader) so the 3D Gerald rig renders on a GPU-less runner
           sed -i "s/'--font-render-hinting=none'\]/'--font-render-hinting=none', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']/" $PROJ/.claude/skills/yt-video/engine/render.cjs $PROJ/.claude/skills/yt-video/engine/check_page.cjs
+          # ffprobe can print "30.99," (trailing comma) for a stream duration; take the number only
+          sed -i 's/capture_output=True, text=True).stdout.strip() or 0)/capture_output=True, text=True).stdout.strip().split(",")[0] or 0)/' $PROJ/.claude/skills/yt-video/scripts/short.py
           cp $GITHUB_WORKSPACE/branding/fonts/Baloo2-*.woff2 $PROJ/.claude/skills/yt-video/assets/fonts/
           python3 - <<'PY'
           import json, pathlib, re
