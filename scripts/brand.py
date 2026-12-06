@@ -64,10 +64,15 @@ if ep:
     add("endcard.png", ",fade=t=in:st=%.3f:d=0.25:alpha=1" % es,
         "x='(W-w)/2-%d':y='%.1f-h+(1-%s)*%.1f':enable='gte(t,%.3f)'" % (round(30 * k), 1490 * k, e, 420 * k, es))
 
+# HD: YouTube gives 1440p uploads its better-quality encoder, so upscale smaller videos (sharp lanczos)
+if H < 2560:
+    chains.append("[%s]scale=1440:2560:flags=lanczos,unsharp=5:5:0.4[hd]" % last)
+    last = "hd"
+
 out = os.path.join(tmp, "branded.mp4")
 cmd = ["ffmpeg", "-y", "-loglevel", "error"] + inputs + [
     "-filter_complex", ";".join(chains), "-map", "[%s]" % last, "-map", "0:a?",
-    "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", fps,
+    "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-r", fps,
     "-c:a", "copy", "-movflags", "+faststart", out]
 subprocess.run(cmd, check=True)
 got = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out]))
