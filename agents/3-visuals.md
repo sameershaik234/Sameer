@@ -25,6 +25,7 @@ Build a bright, funny cartoon story Short starring the channel mascot, GERALD TH
                 action: walking ? 'walk' : 'panic', mood: walking ? 'happy' : 'shock', t0: walking ? sc.start : hit, talk: true });
   }
   ```
+RIG_3D
 - Keep him identical in every scene and every video: the rig already has his look and his green bow tie.
 - Bring the world to life too: props that slide, bounce and pop in on cue words (springs from K.spring), background layers drifting at different speeds (parallax), snow/confetti/leaves falling from a seeded K.rng, objects that shake on impacts. Nothing on screen stays frozen for more than 1 second.
 - Bright, warm cartoon worlds that match the story (a cosy living room, a snowy street, a shop, a kitchen, a farm, a party), built from simple flat shapes with parallax depth: background, middle, foreground. Daytime colours, never dark or gloomy.

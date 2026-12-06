@@ -3,5 +3,7 @@
   "next_episode": 2,
   "test_until_episode": 5,
   "watermark": "Gerald the Turkey",
-  "note": "Owner's series test (5 Dec 2026): every uploaded Short is numbered (title '| Ep N', EPISODE N badge, watermark, spoken 'Subscribe for episode N+1!' and a SUBSCRIBE end card). next_episode goes up by 1 after each successful upload. After Episode 5 the manager compares Ep 1-5 with the 5 Shorts before the test."
+  "note": "Owner's series test (5 Dec 2026): every uploaded Short is numbered (title '| Ep N', EPISODE N badge, watermark, spoken 'Subscribe for episode N+1!' and a SUBSCRIBE end card). next_episode goes up by 1 after each successful upload. After Episode 5 the manager compares Ep 1-5 with the 5 Shorts before the test.",
+  "gerald3d": "evening",
+  "note3d": "Owner's 3D test (6 Dec 2026): the 3rd Short of each day (20:17 IST slot) uses the real 3D Gerald rig (branding/gerald3d-kit.js). Set gerald3d to 'all' to switch the whole channel to 3D, or 'off' to stop."
 }

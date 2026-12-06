@@ -109,6 +109,8 @@ jobs:
           # Baloo 2 (Latin + Devanagari) so Hindi captions render; flat-science-hi = flat-science with Baloo 2
           # tolerate anti-aliasing noise (edge pixels differing by <32 levels) in the re-seek determinism check
           sed -i 's/Math.abs(da\[i + 2\] - db\[i + 2\])) > 6) n++/Math.abs(da[i + 2] - db[i + 2])) > 32) n++/' $PROJ/.claude/skills/yt-video/engine/check_page.cjs
+          # WebGL on the CPU (SwiftShader) so the 3D Gerald rig renders on a GPU-less runner
+          sed -i "s/'--font-render-hinting=none'\]/'--font-render-hinting=none', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']/" $PROJ/.claude/skills/yt-video/engine/render.cjs $PROJ/.claude/skills/yt-video/engine/check_page.cjs
           cp $GITHUB_WORKSPACE/branding/fonts/Baloo2-*.woff2 $PROJ/.claude/skills/yt-video/assets/fonts/
           python3 - <<'PY'
           import json, pathlib, re
@@ -164,9 +166,28 @@ jobs:
           LANG_=$(python3 -c "import json;print(json.load(open('$WORK/topic.json')).get('language','en'))")
           if [ "$LANG_" = "hi" ] && [ -d .claude/skills/yt-video/styles/$STYLE-hi ]; then STYLE=$STYLE-hi; fi
           echo "STYLE=$STYLE" >> $GITHUB_ENV; echo "style: $STYLE"
-          sed -e "s/STYLE_NAME/$STYLE/g" -e "s/QA_FEEDBACK//" $GITHUB_WORKSPACE/agents/3-visuals.md > $WORK/visuals.md
+          # 3D test (state/series.json "gerald3d"): "evening" = the 3rd Short of each IST day uses the real 3D Gerald, "all" = every Short, "off" = none
+          LOOK=$(cd $GITHUB_WORKSPACE && python3 - <<'PY'
+          import csv, json, datetime as dt
+          mode = json.load(open("state/series.json")).get("gerald3d", "off")
+          ist = dt.timezone(dt.timedelta(hours=5, minutes=30)); today = dt.datetime.now(ist).date()
+          def day(r):
+              try:
+                  t = dt.datetime.fromisoformat((r.get("publish_at") or r["finished_at"]).replace("Z", "+00:00"))
+                  return (t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)).astimezone(ist).date()
+              except Exception: return None
+          try: rows = list(csv.DictReader(open("state/videos.csv", encoding="utf-8")))
+          except FileNotFoundError: rows = []
+          up = sum(r.get("upload_status") == "uploaded" and day(r) == today for r in rows)
+          print("3d" if mode == "all" or (mode == "evening" and up >= 2) else "2d")
+          PY
+          )
+          echo "look: $LOOK"; echo "LOOK=$LOOK" >> $GITHUB_ENV
+          python3 -c "import json;p='$PROJ/metadata.json';m=json.load(open(p));m['look']='$LOOK';json.dump(m,open(p,'w'),ensure_ascii=False,indent=2)"
+          if [ "$LOOK" = "3d" ]; then RIG=$GITHUB_WORKSPACE/agents/3-visuals-3d.md; else RIG=/dev/null; fi
+          sed -e "s/STYLE_NAME/$STYLE/g" -e "s/QA_FEEDBACK//" -e "/RIG_3D/{r $RIG" -e "d}" $GITHUB_WORKSPACE/agents/3-visuals.md > $WORK/visuals.md
           AGENT_TIMEOUT=2400 bash $GITHUB_WORKSPACE/scripts/agent.sh $WORK/visuals.md || true
-          cp $GITHUB_WORKSPACE/branding/gerald-kit.js videos/daily/ 2>/dev/null || true
+          cp $GITHUB_WORKSPACE/branding/gerald-kit.js $GITHUB_WORKSPACE/branding/gerald3d-kit.js $GITHUB_WORKSPACE/branding/three.min.js videos/daily/ 2>/dev/null || true
           test -f videos/daily/script.json && test -f videos/daily/timeline.json
           timeout 1800 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final
 
@@ -200,7 +221,8 @@ jobs:
           if review; then echo "pass=true" >> $GITHUB_OUTPUT; exit 0; fi
           FIX=$(python3 -c "import json;r=json.load(open('$WORK/qa/review.json'));print(r.get('fix_for_visuals') or '; '.join(r.get('issues',[])))" 2>/dev/null || echo "auto checks failed; see $WORK/qa/auto.json")
           echo "QA rejected; visuals agent fixing: $FIX"
-          sed -e "s/STYLE_NAME/$STYLE/g" $GITHUB_WORKSPACE/agents/3-visuals.md > $WORK/visuals.md
+          if [ "$LOOK" = "3d" ]; then RIG=$GITHUB_WORKSPACE/agents/3-visuals-3d.md; else RIG=/dev/null; fi
+          sed -e "s/STYLE_NAME/$STYLE/g" -e "/RIG_3D/{r $RIG" -e "d}" $GITHUB_WORKSPACE/agents/3-visuals.md > $WORK/visuals.md
           python3 - "$FIX" <<'PY'
           import os,sys; p=os.environ['WORK']+'/visuals.md'; s=open(p).read()
           open(p,'w').write(s.replace('QA_FEEDBACK','The project videos/daily already exists. Do not re-init. The QA agent REJECTED the last render. Fix exactly these problems, then re-check:\n'+sys.argv[1]))
