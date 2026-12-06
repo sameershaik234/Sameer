@@ -13,6 +13,9 @@ on:
       publish_at:
         description: 'Make it now, go public later: UTC time such as 2026-12-06T03:47:00Z (09:17 IST). Empty = public at once'
         default: ''
+      look:
+        description: 'Gerald style for this one video: 3d or 2d. Empty = state/series.json rule'
+        default: ''
   schedule:
     # Video slots are 09:17, 14:47 and 20:17 IST. GitHub often delays or drops scheduled runs,
     # so the team wakes every 2 hours and the gate job makes any video that is due but missing.
@@ -182,6 +185,7 @@ jobs:
           print("3d" if mode == "all" or (mode == "evening" and up >= 2) else "2d")
           PY
           )
+          if [ -n "${{ inputs.look }}" ]; then LOOK="${{ inputs.look }}"; fi
           echo "look: $LOOK"; echo "LOOK=$LOOK" >> $GITHUB_ENV
           python3 -c "import json;p='$PROJ/metadata.json';m=json.load(open(p));m['look']='$LOOK';json.dump(m,open(p,'w'),ensure_ascii=False,indent=2)"
           if [ "$LOOK" = "3d" ]; then RIG=$GITHUB_WORKSPACE/agents/3-visuals-3d.md; else RIG=/dev/null; fi
