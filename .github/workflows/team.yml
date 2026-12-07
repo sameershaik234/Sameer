@@ -158,6 +158,13 @@ jobs:
           print('script OK', w, 'words |', m['title'])"; }
           AGENT_TIMEOUT=600 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md
           check || { AGENT_TIMEOUT=420 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md "Your previous files failed validation. Fix script.txt (60-75 words, ending with a complete sentence) and metadata.json (valid JSON with title <=90 chars and description)."; check; }
+          # early story review (before voice and animation): one rewrite if the story is confusing or the description does not match
+          if ! (cd $GITHUB_WORKSPACE && python3 scripts/qa_review.py $WORK script); then
+            FIX=$(python3 -c "import json;r=json.load(open('$WORK/script_review.json'));print(r.get('fix_for_script') or '; '.join(r.get('issues',[])))")
+            cp script.txt $WORK/script_v1.txt; cp metadata.json $WORK/metadata_v1.json
+            AGENT_TIMEOUT=420 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/2-script.md "A story editor reviewed your script.txt and metadata.json. Rewrite BOTH files to fix exactly this, keeping the same topic and the same rules: $FIX"
+            check || { cp $WORK/script_v1.txt script.txt; cp $WORK/metadata_v1.json metadata.json; echo "rewrite failed validation, keeping the first script"; }
+          fi
           # owner's series test: "| Ep N" title, description line, spoken "Subscribe for episode N+1!" (state/series.json)
           python3 $GITHUB_WORKSPACE/scripts/series.py prepare $PROJ || echo "episode numbering skipped"
 
