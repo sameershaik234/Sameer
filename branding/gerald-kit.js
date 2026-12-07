@@ -37,6 +37,7 @@
     const uid = 'gk' + (++UID);
     const root = el('svg', { viewBox: '-300 -300 1000 1060', width: 1000, height: 1060, 'data-safe-ignore': '' });
     root.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;pointer-events:none;transform-origin:500px 740px;';
+    root.classList.add('gerald-rig');   // layout_check.cjs finds Gerald by this class
     parent.appendChild(root);
     const shadow = el('ellipse', { cx: 200, cy: 438, rx: 110, ry: 16, fill: 'rgba(0,0,0,.22)' }, root);
     const fxBack = el('g', {}, root);

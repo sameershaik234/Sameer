@@ -196,7 +196,7 @@
   // ---------- public ----------
   function create(parent, opts = {}) {
     const c = document.createElement('canvas'); c.width = c.height = PX;
-    c.setAttribute('data-safe-ignore', '');
+    c.setAttribute('data-safe-ignore', ''); c.classList.add('gerald-rig');   // layout_check.cjs finds Gerald by this class
     c.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;';
     if (opts.z != null) c.style.zIndex = opts.z;
     parent.appendChild(c);

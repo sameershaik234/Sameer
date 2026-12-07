@@ -195,6 +195,20 @@ jobs:
           AGENT_TIMEOUT=2400 bash $GITHUB_WORKSPACE/scripts/agent.sh $WORK/visuals.md || true
           cp $GITHUB_WORKSPACE/branding/gerald-kit.js $GITHUB_WORKSPACE/branding/gerald3d-kit.js $GITHUB_WORKSPACE/branding/three.min.js videos/daily/ 2>/dev/null || true
           test -f videos/daily/script.json && test -f videos/daily/timeline.json
+          # layout check (text hidden behind Gerald, Gerald hidden by props, unreadable labels): one fix pass before rendering
+          NODE_PATH=$HOME/.cache/yt-video/node_modules node $GITHUB_WORKSPACE/scripts/layout_check.cjs videos/daily $WORK/layout.json
+          if ! python3 -c "import json,sys;sys.exit(0 if json.load(open('$WORK/layout.json')).get('ok',True) else 1)"; then
+            sed -e "s/STYLE_NAME/$STYLE/g" -e "/RIG_3D/{r $RIG" -e "d}" $GITHUB_WORKSPACE/agents/3-visuals.md > $WORK/visuals.md
+            python3 - <<'PY'
+          import json, os; w = os.environ['WORK']; p = w + '/visuals.md'
+          fix = json.load(open(w + '/layout.json'))['fix']
+          open(p, 'w').write(open(p).read().replace('QA_FEEDBACK', 'The project videos/daily already exists. Do not re-init and do not change script.json or the audio. ' + fix))
+          PY
+            AGENT_TIMEOUT=1200 bash $GITHUB_WORKSPACE/scripts/agent.sh $WORK/visuals.md || true
+            cp $GITHUB_WORKSPACE/branding/gerald-kit.js $GITHUB_WORKSPACE/branding/gerald3d-kit.js $GITHUB_WORKSPACE/branding/three.min.js videos/daily/ 2>/dev/null || true
+            python3 .claude/skills/yt-video/scripts/short.py check videos/daily || true
+            NODE_PATH=$HOME/.cache/yt-video/node_modules node $GITHUB_WORKSPACE/scripts/layout_check.cjs videos/daily $WORK/layout.json
+          fi
           timeout 3000 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final $([ "$LOOK" = "3d" ] && echo "--sub 1") \
             || python3 $GITHUB_WORKSPACE/scripts/verify_ok.py videos/daily/out/verify_final.json
 
@@ -215,15 +229,8 @@ jobs:
         run: |
           review() {
             rm -f $WORK/qa/*; (cd $GITHUB_WORKSPACE && python3 scripts/qa_check.py $WORK/final.mp4 $PROJ $WORK/qa)
-            if [ -n "$CLAUDE_CODE_OAUTH_TOKEN$ANTHROPIC_API_KEY" ]; then
-              (cd $GITHUB_WORKSPACE && AGENT_TIMEOUT=900 bash scripts/agent.sh agents/5-qa.md)
-            else
-              # The free model cannot look at images (it stalls on the stills), so it reviews the text only.
-              (cd $GITHUB_WORKSPACE && AGENT_TIMEOUT=420 bash scripts/agent.sh agents/5-qa.md "TEXT-ONLY MODE: do NOT open the still_*.jpg images (you cannot view images). Review only auto.json, script.txt, metadata.json, sources.txt and topic.json for accuracy, policy, packaging and originality, then WRITE $WORK/qa/review.json immediately. Do not run any other commands.")
-            fi
-            # Still no verdict: fall back to the automatic checks alone, so a working video is not lost.
-            [ -s $WORK/qa/review.json ] || python3 -c "import json;a=json.load(open('$WORK/qa/auto.json'));json.dump({'pass':bool(a['ok']),'score':8 if a['ok'] else 0,'issues':[],'fix_for_visuals':'','summary':'review agent gave no verdict; automatic checks only','auto_only':True},open('$WORK/qa/review.json','w'))"
-            python3 -c "import json;a=json.load(open('$WORK/qa/auto.json'));r=json.load(open('$WORK/qa/review.json'));print('QA',r.get('score'),r.get('summary'));exit(0 if a['ok'] and r.get('pass') and float(r.get('score',0))>=8 else 1)"
+            # one-message reviewer (always reaches a verdict) + the no-AI checks: auto.json and the layout check
+            (cd $GITHUB_WORKSPACE && python3 scripts/qa_review.py $WORK)
           }
           if review; then echo "pass=true" >> $GITHUB_OUTPUT; exit 0; fi
           FIX=$(python3 -c "import json;r=json.load(open('$WORK/qa/review.json'));print(r.get('fix_for_visuals') or '; '.join(r.get('issues',[])))" 2>/dev/null || echo "auto checks failed; see $WORK/qa/auto.json")
@@ -235,6 +242,8 @@ jobs:
           open(p,'w').write(s.replace('QA_FEEDBACK','The project videos/daily already exists. Do not re-init. The QA agent REJECTED the last render. Fix exactly these problems, then re-check:\n'+sys.argv[1]))
           PY
           AGENT_TIMEOUT=1800 bash $GITHUB_WORKSPACE/scripts/agent.sh $WORK/visuals.md || true
+          cp $GITHUB_WORKSPACE/branding/gerald-kit.js $GITHUB_WORKSPACE/branding/gerald3d-kit.js $GITHUB_WORKSPACE/branding/three.min.js videos/daily/ 2>/dev/null || true
+          NODE_PATH=$HOME/.cache/yt-video/node_modules node $GITHUB_WORKSPACE/scripts/layout_check.cjs videos/daily $WORK/layout.json
           timeout 3000 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final $([ "$LOOK" = "3d" ] && echo "--sub 1") \
             || python3 $GITHUB_WORKSPACE/scripts/verify_ok.py videos/daily/out/verify_final.json
           python3 $GITHUB_WORKSPACE/scripts/sfx.py videos/daily/out/final.mp4 videos/daily/timeline.json $WORK/with_sfx.mp4 ${{ github.run_id }} || cp videos/daily/out/final.mp4 $WORK/with_sfx.mp4
