@@ -1,4 +1,9 @@
 plugins { id 'com.android.application' }
+
+def ksFile = System.getenv('APK_KEYSTORE_FILE')
+def ksPass = System.getenv('APK_KEYSTORE_PASSWORD')
+def vc = (System.getenv('APP_VERSION_CODE') ?: '1') as Integer
+
 android {
     namespace 'com.gerald.studio'
     compileSdk 34
@@ -6,19 +11,22 @@ android {
         applicationId 'com.gerald.studio'
         minSdk 24
         targetSdk 34
-        versionCode (System.getenv('APP_VERSION_CODE') ?: '1').toInteger()
-        versionName '1.' + (System.getenv('APP_VERSION_CODE') ?: '0')
+        versionCode vc
+        versionName "1.${vc}"
     }
-    signingConfigs {
-        release {   // used only when the APK_KEYSTORE_* secrets are set (see .github/workflows/android-apk.yml)
-            storeFile file(System.getenv('APK_KEYSTORE_FILE') ?: 'missing.jks')
-            storePassword System.getenv('APK_KEYSTORE_PASSWORD') ?: ''
-            keyAlias 'gerald'
-            keyPassword System.getenv('APK_KEYSTORE_PASSWORD') ?: ''
+    if (ksFile) {   // a fixed signing key, only when the APK_KEYSTORE_* secrets are set (see .github/workflows/android-apk.yml)
+        signingConfigs {
+            fixed {
+                storeFile file(ksFile)
+                storePassword ksPass
+                keyAlias 'gerald'
+                keyPassword ksPass
+            }
         }
+        buildTypes { release { signingConfig signingConfigs.fixed } }
     }
-    buildTypes {
-        release { minifyEnabled false; signingConfig signingConfigs.release }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
-    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
