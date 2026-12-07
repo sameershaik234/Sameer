@@ -5,7 +5,7 @@
  *   - text hidden behind Gerald      (a word/label whose box is more than 20% covered by Gerald)
  *   - text that is not really visible (removing it changes under 4% of its box: covered, faded or same colour)
  *   - Gerald covered by props         (under 70% of Gerald is visible compared with Gerald alone)
- *   - Gerald too small / off screen   (Gerald covers under 6% of the frame, or more than 35% of him is outside it)
+ *   - Gerald too small / cut off      (Gerald covers under 6% of the frame, or more than 20% of him is outside it)
  * Prints a short report and writes JSON {ok, issues:[...], fix:"..."}; exits 0 either way (the workflow decides).
  * Needs Playwright (NODE_PATH=~/.cache/yt-video/node_modules on the runner).
  */
@@ -84,8 +84,26 @@ const SW = 270, SH = 480;   // comparison resolution (quarter size)
         await setHide(null);
         if (alone > 50 && gN / alone < 0.7) issues.push(`${label}: Gerald is ${Math.round(100 - 100 * gN / alone)}% hidden behind props or panels - move the prop or Gerald so he is fully visible`);
         if (alone < SW * SH * 0.06 && alone > 0) issues.push(`${label}: Gerald is too small (${(100 * alone / (SW * SH)).toFixed(1)}% of the frame) - make him at least 40% of the frame height`);
-        const fullBox = await page.evaluate(() => { const r = document.querySelector('[data-lc="rig"]'); if (!r) return null; const b = r.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; });
-        void fullBox;
+        // how much of Gerald's drawing lies outside the 1080x1920 frame (cut off at an edge)
+        const outs = await page.evaluate(() => [...document.querySelectorAll('[data-lc="rig"]')].map(r => {
+          let b = null;
+          if (r.tagName === 'CANVAS') {            // 3D rig: tight box of the drawn (non-transparent) pixels
+            const g = r.getContext('2d'), d = g.getImageData(0, 0, r.width, r.height).data; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+            for (let y = 0; y < r.height; y += 4) for (let x = 0; x < r.width; x += 4) if (d[(y * r.width + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+            if (x1 < 0) return 0; const R = r.getBoundingClientRect(), k = R.width / r.width;
+            b = { l: R.left + x0 * k, t: R.top + y0 * k, r: R.left + x1 * k, b: R.top + y1 * k };
+          } else {                                  // 2D rig: union of its drawn shapes
+            for (const e of r.querySelectorAll('path,ellipse,circle,rect,polygon')) { const q = e.getBoundingClientRect(); if (q.width * q.height < 4) continue;
+              b = b ? { l: Math.min(b.l, q.left), t: Math.min(b.t, q.top), r: Math.max(b.r, q.right), b: Math.max(b.b, q.bottom) } : { l: q.left, t: q.top, r: q.right, b: q.bottom }; }
+            if (!b) return 0;
+          }
+          const area = (b.r - b.l) * (b.b - b.t); if (area <= 0) return 0;
+          if (b.b - b.t > 1300) return 0;            // a deliberate close-up: he is bigger than the frame on purpose
+          const iw = Math.max(0, Math.min(b.r, 1080) - Math.max(b.l, 0)), ih = Math.max(0, b.b - Math.max(b.t, 0));   // the bottom edge is allowed: face close-ups stand below the frame
+          return 1 - iw * ih / area;
+        }));
+        const worst = Math.max(0, ...outs);
+        if (worst > 0.2) issues.push(`${label}: ${Math.round(worst * 100)}% of Gerald is cut off at the edge of the frame - move him inward (keep his whole body and tail fan between x 60 and 1020)`);
       }
       for (const tx of info.texts) {
         if (G) { const cov = inRect(G, tx); if (cov > 0.2) issues.push(`${label}: text "${tx.text}" is ${Math.round(cov * 100)}% covered by Gerald - move the text above/beside him or move Gerald`); }
