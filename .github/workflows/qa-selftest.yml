@@ -1,0 +1,27 @@
+name: qa-selftest
+# Checks that the QA reviewer (scripts/qa_review.py) gets a real verdict from the free model on a GitHub runner.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install -g opencode-ai@1.19.6
+      - name: Review a sample Short with a known layout fault
+        run: |
+          W=$RUNNER_TEMP/w; mkdir -p $W/qa $W/proj
+          echo '{"topic":"Phone screens unreadable in bright sunlight; a leaked flagship is tipped at 3,000 nits","format":"gerald-vs","key_facts":["Leaks say the Galaxy S27 Ultra may reach 3,000 nits peak brightness"]}' > $W/topic.json
+          echo "Gerald could not read his phone in the sun. Unreadable! Then he heard about a phone with three thousand nits. Pocket sun! But peak brightness is brief. So Gerald found shade. Shade wins. Subscribe for episode four!" > $W/proj/script.txt
+          echo '{"title":"Gerald vs the Sun: 3,000 Nits? | Ep 3","description":"Episode 3 of Gerald the Turkey"}' > $W/proj/metadata.json
+          echo "Galaxy S27 Ultra leaks point to a 3,000-nits display" > $W/proj/sources.txt
+          echo '{"ok":true,"checks":[{"check":"duration","ok":true,"detail":"29s"}]}' > $W/qa/auto.json
+          echo '{"ok":false,"issues":["boost @15.2s: text BOOST is 64% covered by Gerald"],"fix":"move the BOOST text"}' > $W/layout.json
+          python3 scripts/qa_review.py $W || true
+          cat $W/qa/review.json
+          python3 -c "import json,sys;r=json.load(open('$W/qa/review.json'));print('MODEL ANSWERED' if not r.get('auto_only') else 'MODEL GAVE NO ANSWER');sys.exit(1 if r.get('auto_only') else 0)"
