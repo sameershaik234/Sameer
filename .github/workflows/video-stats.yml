@@ -1,0 +1,28 @@
+name: video-stats
+# Prints live views/likes/comments for the latest Shorts (read-only, changes nothing).
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }
+      - run: |
+          python3 - <<'PY'
+          import csv, sys, datetime as dt
+          sys.path.insert(0, "scripts"); import yt_api
+          rows = [r for r in csv.DictReader(open("state/videos.csv", encoding="utf-8")) if r.get("upload_status") == "uploaded"][-15:]
+          st = yt_api.video_stats([r["video_id"] for r in rows])
+          now = dt.datetime.now(dt.timezone.utc)
+          for r in rows:
+              v = st.get(r["video_id"], {}); s = v.get("statistics", {}); pub = v.get("snippet", {}).get("publishedAt", "")
+              age = (now - dt.datetime.fromisoformat(pub.replace("Z", "+00:00"))).total_seconds() / 3600 if pub else 0
+              print(f"STAT|{r['video_id']}|{pub}|{age:.1f}h|{s.get('viewCount','?')}|{s.get('likeCount','?')}|{s.get('commentCount','?')}|{r.get('look','')}|{r['title']}")
+          PY
