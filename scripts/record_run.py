@@ -26,7 +26,8 @@ row = {"finished_at": datetime.datetime.utcnow().isoformat(timespec="minutes"),
        "upload_status": yt.get("status", "not_uploaded"), "video_id": yt.get("video_id", ""),
        "youtube_url": yt.get("url", ""), "reason": reason[:400], "run_url": os.environ.get("RUN_URL", ""),
        "publish_at": yt.get("publish_at", ""),  # set when the Short was scheduled to go public later
-       "look": meta.get("look", "")}  # "3d" = real 3D Gerald, "2d" = flat cartoon Gerald  # set when the Short was scheduled to go public later
+       "look": meta.get("look", ""),
+       "qa_notes": "; ".join(review.get("issues", []))[:400]}  # what the reviewer criticised, even when the Short passed  # "3d" = real 3D Gerald, "2d" = flat cartoon Gerald  # set when the Short was scheduled to go public later
 os.makedirs("state", exist_ok=True)
 path = "state/videos.csv"
 rows = list(csv.DictReader(open(path, encoding="utf-8"))) if os.path.exists(path) else []
