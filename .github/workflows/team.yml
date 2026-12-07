@@ -45,6 +45,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       go: ${{ steps.g.outputs.go }}
+      publish_at: ${{ steps.g.outputs.publish_at }}
     steps:
       # the branch as it is NOW (not when the run was queued), so a queued run sees the videos made before it
       - uses: actions/checkout@v4
@@ -59,7 +60,10 @@ jobs:
           import csv, os, sys, datetime as dt
           ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
           now = dt.datetime.now(ist); today = now.date()
-          due = sum(now >= dt.datetime.combine(today, dt.time(h, m), ist) for h, m in [(9, 17), (14, 47), (20, 17)])
+          SLOTS = [dt.datetime.combine(today, dt.time(h, m), ist) for h, m in [(9, 17), (14, 47), (20, 17)]]
+          # start a video up to 60 min BEFORE its slot and schedule it for the slot, so it goes public on time
+          due = sum(now >= s for s in SLOTS)
+          due_soon = sum(now + dt.timedelta(minutes=60) >= s for s in SLOTS)
           rows = []
           try: rows = list(csv.DictReader(open("state/videos.csv", encoding="utf-8")))
           except FileNotFoundError: pass
@@ -71,9 +75,11 @@ jobs:
           todays = [r for r in rows if day(r) == today]
           up = sum(r.get("upload_status") == "uploaded" for r in todays)
           busy = int(sys.argv[1] or 0)
-          go = busy == 0 and up < due and len(todays) < 2 * due + 1
-          print(f"IST {now:%H:%M} due={due} uploaded={up} attempts={len(todays)} busy={busy} -> go={go}")
-          open(os.environ["GITHUB_OUTPUT"], "a").write(f"go={'true' if go else 'false'}\n")
+          go = busy == 0 and up < due_soon and len(todays) < 2 * due_soon + 1
+          # late (its slot already passed): public at once; early: scheduled for its slot
+          pub = "" if up < due else SLOTS[up].astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:00Z") if go else ""
+          print(f"IST {now:%H:%M} due={due} due_soon={due_soon} uploaded={up} attempts={len(todays)} busy={busy} -> go={go} publish_at={pub or 'now'}")
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"go={'true' if go else 'false'}\npublish_at={pub}\n")
           PY
   make-short:
     needs: gate
@@ -258,7 +264,7 @@ jobs:
           # thumbnail: big Gerald pose + punchy text (never blocks the upload)
           NODE_PATH=$HOME/.cache/yt-video/node_modules node scripts/thumbnail.cjs $PROJ/metadata.json $WORK/thumbnail.jpg $PROJ/.claude/skills/yt-video/assets/fonts || echo "thumbnail skipped"
           up() { python3 scripts/upload_youtube.py --file $WORK/final.mp4 --metadata $PROJ/metadata.json --thumbnail $WORK/thumbnail.jpg \
-            --privacy "${{ vars.PRIVACY || 'public' }}" --publish-at "${{ inputs.publish_at }}" \
+            --privacy "${{ vars.PRIVACY || 'public' }}" --publish-at "${{ inputs.publish_at || needs.gate.outputs.publish_at }}" \
             --language $(python3 -c "import json;print(json.load(open('$WORK/topic.json')).get('language','en'))"); }
           up || { echo "upload failed, retrying in 2 minutes"; sleep 120; up; }
 

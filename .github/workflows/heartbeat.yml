@@ -1,6 +1,6 @@
 name: heartbeat
 # GitHub often skips scheduled runs for hours. This keeps the team alive on its own:
-# wake the team (its gate only makes a video if one is due and missing), wait ~100 minutes, then start the next heartbeat.
+# wake the team (its gate only makes a video if one is due and missing), wait until just after the next slot (max ~100 minutes), then start the next heartbeat.
 # The crons below only restart the chain if it ever breaks. Free: the repo is public, so Actions minutes cost nothing.
 on:
   workflow_dispatch:
@@ -22,8 +22,19 @@ jobs:
     steps:
       - name: Wake the team (gate decides)
         run: gh workflow run team.yml -R $R --ref youtube-ai-team -f force=false
-      - name: Wait
-        run: sleep 6000
+      - name: Wait (until the next video slot, at most 100 minutes)
+        run: |
+          # wake up 58 minutes before the next slot (09:17, 14:47, 20:17 IST): the team makes the video early and schedules it for the slot
+          S=$(python3 - <<'PY'
+          import datetime as dt
+          ist = dt.timezone(dt.timedelta(hours=5, minutes=30)); now = dt.datetime.now(ist)
+          slots = [dt.datetime.combine(now.date() + dt.timedelta(days=d), dt.time(h, m), ist) - dt.timedelta(minutes=58)
+                   for d in (0, 1) for h, m in [(9, 17), (14, 47), (20, 17)]]
+          nxt = min(x for x in slots if x > now + dt.timedelta(minutes=2))
+          print(int(min(6000, max(60, (nxt - now).total_seconds()))))
+          PY
+          )
+          echo "sleeping $S s"; sleep $S
       - name: Start the next heartbeat
         if: always()
         run: |
