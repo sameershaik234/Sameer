@@ -1,8 +1,8 @@
 name: video-stats
-# Prints live views/likes/comments for the latest Shorts (read-only, changes nothing).
+# Live views/likes/comments for the latest Shorts: printed, and saved to state/live_stats.json for the Gerald Studio app.
 on: workflow_dispatch
 permissions:
-  contents: read
+  contents: write
 jobs:
   stats:
     runs-on: ubuntu-latest
@@ -18,11 +18,17 @@ jobs:
           python3 - <<'PY'
           import csv, sys, datetime as dt
           sys.path.insert(0, "scripts"); import yt_api
-          rows = [r for r in csv.DictReader(open("state/videos.csv", encoding="utf-8")) if r.get("upload_status") == "uploaded"][-15:]
+          import json
+          rows = [r for r in csv.DictReader(open("state/videos.csv", encoding="utf-8")) if r.get("upload_status") == "uploaded"][-30:]
           st = yt_api.video_stats([r["video_id"] for r in rows])
-          now = dt.datetime.now(dt.timezone.utc)
+          now = dt.datetime.now(dt.timezone.utc); live = {}
           for r in rows:
               v = st.get(r["video_id"], {}); s = v.get("statistics", {}); pub = v.get("snippet", {}).get("publishedAt", "")
               age = (now - dt.datetime.fromisoformat(pub.replace("Z", "+00:00"))).total_seconds() / 3600 if pub else 0
+              live[r["video_id"]] = {"views": int(s.get("viewCount", 0) or 0), "likes": int(s.get("likeCount", 0) or 0), "comments": int(s.get("commentCount", 0) or 0), "published": pub}
               print(f"STAT|{r['video_id']}|{pub}|{age:.1f}h|{s.get('viewCount','?')}|{s.get('likeCount','?')}|{s.get('commentCount','?')}|{r.get('look','')}|{r['title']}")
+          json.dump({"updated": now.isoformat(timespec="seconds"), "videos": live}, open("state/live_stats.json", "w"), indent=1)
           PY
+          git config user.name 'ai-youtube-team[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add state/live_stats.json && git commit -qm "live stats [skip ci]" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase origin youtube-ai-team && git push -q origin HEAD:youtube-ai-team && break; sleep $((i*3)); done

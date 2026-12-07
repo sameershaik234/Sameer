@@ -1,0 +1,43 @@
+name: android-apk
+# Builds the Gerald Studio phone app (android-app/) and publishes it as the release "gerald-studio",
+# so the newest APK is always at: https://github.com/sameershaik234/Sameer/releases/download/gerald-studio/GeraldStudio.apk
+# Signing: if the secrets APK_KEYSTORE_B64 + APK_KEYSTORE_PASSWORD exist the app is signed with that fixed key
+# (updates install over the old app); otherwise it is a debug build (uninstall the old app before installing a new one).
+on:
+  workflow_dispatch:
+  push:
+    branches: [youtube-ai-team]
+    paths: ['android-app/**', '.github/workflows/android-apk.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Build APK
+        working-directory: android-app
+        env:
+          KS: ${{ secrets.APK_KEYSTORE_B64 }}
+          APK_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+          APP_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > $RUNNER_TEMP/gerald.jks; export APK_KEYSTORE_FILE=$RUNNER_TEMP/gerald.jks
+            gradle --no-daemon assembleRelease; cp app/build/outputs/apk/release/app-release.apk $RUNNER_TEMP/GeraldStudio.apk
+          else
+            gradle --no-daemon assembleDebug; cp app/build/outputs/apk/debug/app-debug.apk $RUNNER_TEMP/GeraldStudio.apk
+          fi
+          ls -la $RUNNER_TEMP/GeraldStudio.apk
+      - name: Publish release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release delete gerald-studio -R ${{ github.repository }} --yes --cleanup-tag 2>/dev/null || true
+          gh release create gerald-studio $RUNNER_TEMP/GeraldStudio.apk -R ${{ github.repository }} --target ${{ github.sha }} \
+            --title "Gerald Studio app (build ${{ github.run_number }})" \
+            --notes "Phone app to run the Gerald YouTube team. Download GeraldStudio.apk on your Android phone and open it to install."

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gerald Studio</title>
+<style>
+:root{--bg:#FFF6EC;--card:#fff;--ink:#2A1A10;--mut:#7d6a5c;--acc:#FF7A1A;--acc2:#7C4DFF;--ok:#14A35B;--bad:#D63B3B;--line:#f0e2d2}
+@media (prefers-color-scheme:dark){:root{--bg:#17110d;--card:#231a14;--ink:#f6ece2;--mut:#b39f8f;--line:#3a2c22}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Roboto,sans-serif;padding-bottom:76px}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#FF7A1A,#FF3D7F);color:#fff;padding:14px 16px 12px}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:12.5px;opacity:.9}
+main{padding:12px 16px;max-width:640px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 1px 3px #0000000d}
+.card h2{margin:0 0 8px;font-size:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vid{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.vid:first-of-type{border-top:0}
+.vid .t{font-weight:650}.small{font-size:12.5px;color:var(--mut)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;font-weight:700;background:#0001}
+.pill.ok{background:#14A35B22;color:var(--ok)}.pill.bad{background:#D63B3B22;color:var(--bad)}.pill.d3{background:#7C4DFF22;color:var(--acc2)}
+.num{font-size:22px;font-weight:800}
+button,.btn{appearance:none;border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:700;background:var(--acc);color:#fff;cursor:pointer}
+button.sec{background:#0000000f;color:var(--ink)}button:disabled{opacity:.5}
+button.full{width:100%}
+a{color:var(--acc2);text-decoration:none;font-weight:650}
+input,select{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+label{display:block;font-weight:650;margin:10px 0 4px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;color:var(--mut);padding:8px 4px;font-size:12.5px}nav button.on{color:var(--acc)}
+nav button b{display:block;font-size:20px}
+.tab{display:none}.tab.on{display:block}
+img.prev{width:100%;border-radius:12px;display:block}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;background:#2A1A10;color:#fff;padding:12px 14px;border-radius:12px;display:none;z-index:9}
+.stat{flex:1;min-width:90px;text-align:center;background:#00000008;border-radius:12px;padding:8px}
+.run{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
+</style></head>
+<body>
+<header><h1>🦃 Gerald Studio</h1><p id="sub">Your YouTube team, from your phone</p></header>
+<main>
+  <!-- HOME -->
+  <section class="tab on" id="t-home">
+    <div class="card" id="setupCard" style="display:none"><h2>Connect GitHub first</h2>
+      <p class="small">Open the ⚙️ Settings tab and paste your GitHub token. It stays only on this phone.</p></div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Today</h2><span class="small" id="today"></span></div>
+      <div class="row" style="margin-top:8px" id="stats"></div></div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Latest Shorts</h2>
+      <button class="sec" id="btnViews" style="padding:7px 10px;font-size:13px">↻ Live views</button></div>
+      <p class="small" id="viewsAge"></p><div id="videos"><p class="small">Loading…</p></div></div>
+    <div class="card"><h2>Latest video frames</h2><img class="prev" id="prev" alt="frames of the latest Short"><p class="small" id="prevCap"></p></div>
+  </section>
+  <!-- TEAM -->
+  <section class="tab" id="t-team">
+    <div class="card"><h2>Make a Short now</h2>
+      <label>Gerald style</label><select id="look"><option value="">Team rule (3D in the evening)</option><option value="3d">3D Gerald</option><option value="2d">Flat cartoon Gerald</option></select>
+      <label>Go public</label><select id="when"><option value="">As soon as it is ready</option><option value="slot">At the next slot (9:17 / 2:47 / 8:17 IST)</option></select>
+      <div style="height:10px"></div><button class="full" id="btnMake">▶ Make a Short</button>
+      <p class="small">Takes about 45–60 minutes. Quality check runs before upload.</p></div>
+    <div class="card"><h2>Autopilot</h2><p class="small">Makes a video only if one is due and missing.</p>
+      <button class="full sec" id="btnAuto">Run autopilot check</button></div>
+    <div class="card"><h2>Team runs</h2><div id="runs"><p class="small">Loading…</p></div></div>
+  </section>
+  <!-- SETTINGS -->
+  <section class="tab" id="t-set">
+    <div class="card"><h2>Channel settings</h2>
+      <label>3D Gerald</label><select id="mode3d"><option value="off">Off (flat cartoon only)</option><option value="evening">Evening Short only (test)</option><option value="all">Every Short</option></select>
+      <label>Episode numbers + subscribe card</label><select id="eps"><option value="true">On</option><option value="false">Off</option></select>
+      <div style="height:10px"></div><button class="full" id="btnSave">Save settings</button></div>
+    <div class="card"><h2>Ask Claude</h2><p class="small">Opens your Claude session for this team, to ask for changes or reports.</p>
+      <button class="full sec" id="btnClaude">💬 Open Claude</button></div>
+    <div class="card"><h2>GitHub connection</h2>
+      <p class="small">Create a <b>fine-grained token</b> on GitHub: Settings → Developer settings → Fine-grained tokens → only repository <b>sameershaik234/Sameer</b>, permissions <b>Actions: Read and write</b> and <b>Contents: Read and write</b>. Paste it here. Never share it in chat.</p>
+      <label>Token</label><input id="tok" type="password" placeholder="github_pat_…" autocomplete="off">
+      <div style="height:10px"></div><div class="row"><button id="btnTok">Save token</button><button class="sec" id="btnTokDel">Remove</button>
+      <a class="btn sec" href="https://github.com/settings/personal-access-tokens/new">Create token ↗</a></div>
+      <p class="small" id="tokState"></p></div>
+  </section>
+</main>
+<nav><button class="on" data-t="home"><b>🏠</b>Home</button><button data-t="team"><b>🎬</b>Team</button><button data-t="set"><b>⚙️</b>Settings</button></nav>
+<div id="toast"></div>
+<script>
+const OWNER='sameershaik234', REPO='Sameer', BR='youtube-ai-team', API='https://api.github.com/repos/'+OWNER+'/'+REPO;
+const RAW='https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/'+BR+'/';
+const CLAUDE='https://claude.ai/code/session_01Dxukv3Qp1PRcqi9fDMSGpb';
+const $=id=>document.getElementById(id);
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+const token=()=>store.get('gh_token');
+function toast(m,ms=3500){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
+async function gh(path,opt={}){
+  const h=Object.assign({'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},opt.headers||{});
+  if(token())h.Authorization='Bearer '+token();
+  const r=await fetch(path.startsWith('http')?path:API+path,Object.assign({},opt,{headers:h,cache:'no-store'}));
+  if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){} throw new Error(r.status+' '+(m||r.statusText))}
+  return r.status===204?null:(opt.raw?r.text():r.json());
+}
+const file=p=>gh('/contents/'+p+'?ref='+BR+'&t='+Date.now(),{raw:true,headers:{Accept:'application/vnd.github.raw'}});
+function csv(text){const rows=[];let row=[],f='',q=false;for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c=='"'){if(text[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!='\r')f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}const hd=rows.shift()||[];return rows.filter(r=>r.length>1).map(r=>Object.fromEntries(hd.map((h,i)=>[h,r[i]||''])))}
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IST=d=>new Date(d).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+
+// ---- tabs
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id=='t-'+b.dataset.t));if(b.dataset.t=='team')loadRuns();store.set('tab',b.dataset.t)});
+
+// ---- home
+let LIVE={};
+async function loadHome(){
+  $('setupCard').style.display=token()?'none':'block';
+  try{
+    const [vtxt,itxt]=await Promise.all([file('state/videos.csv'),file('state/instagram.csv').catch(()=>'')]);
+    try{LIVE=JSON.parse(await file('state/live_stats.json'))}catch(e){LIVE={}}
+    const vids=csv(vtxt), ig=Object.fromEntries(csv(itxt||'').map(r=>[r.video_id,r.instagram_url]));
+    const up=vids.filter(v=>v.upload_status=='uploaded');
+    const todayIST=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+    const dayOf=v=>new Date((v.publish_at||v.finished_at+'Z').replace('ZZ','Z')).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+    const today=up.filter(v=>dayOf(v)==todayIST).length, fails=vids.filter(v=>dayOf(v)==todayIST&&v.upload_status!='uploaded').length;
+    const lastViews=up.slice(-5).reduce((s,v)=>s+(+(LIVE.videos&&LIVE.videos[v.video_id]&&LIVE.videos[v.video_id].views)||0),0);
+    $('today').textContent=new Date().toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',weekday:'short',day:'numeric',month:'short'});
+    $('stats').innerHTML=`<div class="stat"><div class="num">${today}/3</div><div class="small">Shorts today</div></div>
+      <div class="stat"><div class="num">${fails}</div><div class="small">failed tries</div></div>
+      <div class="stat"><div class="num">${lastViews||'–'}</div><div class="small">views, last 5</div></div>`;
+    $('viewsAge').textContent=LIVE.updated?'Live views updated '+IST(LIVE.updated)+' IST':'Tap ↻ Live views to load view counts.';
+    $('videos').innerHTML=up.slice(-8).reverse().map(v=>{const L=(LIVE.videos||{})[v.video_id]||{};
+      const sched=v.publish_at&&new Date(v.publish_at)>new Date();
+      return `<div class="vid"><div style="flex:1"><div class="t">${esc(v.title)}</div>
+      <div class="small">${IST(v.publish_at||v.finished_at+'Z')} · QA ${esc(v.qa_score||'–')} ${v.look=='3d'?'<span class="pill d3">3D</span>':''} ${sched?'<span class="pill">scheduled</span>':''}</div>
+      <div class="small">${L.views!=null?'👁 '+L.views+' · 👍 '+L.likes+' · 💬 '+L.comments:''}</div>
+      <div class="row small" style="margin-top:4px"><a href="${esc(v.youtube_url)}">YouTube ↗</a>${ig[v.video_id]?`<a href="${esc(ig[v.video_id])}">Instagram ↗</a>`:''}${v.run_url?`<a href="${esc(v.run_url)}">Run ↗</a>`:''}</div>
+      ${v.qa_notes?`<div class="small">QA notes: ${esc(v.qa_notes)}</div>`:''}</div></div>`}).join('')||'<p class="small">No uploads yet.</p>';
+    const last=vids.filter(v=>v.run_url).slice(-1)[0];
+    if(last){const id=last.run_url.split('/').pop();$('prev').src=RAW+'previews/'+id+'.jpg';$('prevCap').textContent=last.title+' ('+(last.upload_status)+')'}
+    $('sub').textContent='Connected · '+up.length+' Shorts made by the team';
+  }catch(e){$('videos').innerHTML='<p class="small">Could not load: '+esc(e.message)+'</p>'}
+}
+async function waitRun(wf,label){
+  const since=Date.now()-5000;let run=null;
+  for(let i=0;i<20&&!run;i++){await new Promise(r=>setTimeout(r,3000));
+    const rs=await gh('/actions/workflows/'+wf+'/runs?per_page=3&branch='+BR);run=rs.workflow_runs.find(r=>new Date(r.created_at).getTime()>=since)}
+  if(!run)throw new Error('run did not start');
+  for(let i=0;i<60;i++){const r=await gh('/actions/runs/'+run.id);if(r.status=='completed')return r;toast(label+'… '+r.status);await new Promise(r=>setTimeout(r,5000))}
+  throw new Error('still running');
+}
+$('btnViews').onclick=async()=>{if(!token())return toast('Add your GitHub token in Settings first');
+  const b=$('btnViews');b.disabled=true;try{await gh('/actions/workflows/video-stats.yml/dispatches',{method:'POST',body:JSON.stringify({ref:BR})});
+    const r=await waitRun('video-stats.yml','Fetching live views');toast(r.conclusion=='success'?'Views updated':'Could not fetch views');await loadHome()}
+  catch(e){toast('Error: '+e.message)}b.disabled=false};
+
+// ---- team
+async function loadRuns(){
+  try{const rs=await gh('/actions/workflows/team.yml/runs?per_page=8&branch='+BR);
+    $('runs').innerHTML=rs.workflow_runs.map(r=>`<div class="run"><span>${IST(r.created_at)}</span><span>${r.status=='completed'?`<span class="pill ${r.conclusion=='success'?'ok':'bad'}">${r.conclusion}</span>`:`<span class="pill">${r.status}</span>`}</span><a href="${r.html_url}">open ↗</a></div>`).join('')}
+  catch(e){$('runs').innerHTML='<p class="small">'+esc(e.message)+'</p>'}
+}
+function nextSlotUTC(){const now=new Date();for(let d=0;d<2;d++)for(const [h,m] of [[9,17],[14,47],[20,17]]){
+  const ist=new Date(now.toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'})+'T00:00:00+05:30');ist.setDate(ist.getDate()+d);
+  const t=new Date(ist.getTime()+(h*60+m)*60000);if(t-now>75*60000)return t.toISOString().slice(0,16)+':00Z'}return ''}
+$('btnMake').onclick=async()=>{if(!token())return toast('Add your GitHub token in Settings first');
+  const inputs={force:'true'};if($('look').value)inputs.look=$('look').value;if($('when').value=='slot')inputs.publish_at=nextSlotUTC();
+  if(!confirm('Start a new Short now'+(inputs.publish_at?' (public at '+IST(inputs.publish_at)+' IST)':'')+'?'))return;
+  try{await gh('/actions/workflows/team.yml/dispatches',{method:'POST',body:JSON.stringify({ref:BR,inputs})});toast('Started! Check Team runs in a minute.');setTimeout(loadRuns,8000)}
+  catch(e){toast('Error: '+e.message)}};
+$('btnAuto').onclick=async()=>{if(!token())return toast('Add your GitHub token in Settings first');
+  try{await gh('/actions/workflows/team.yml/dispatches',{method:'POST',body:JSON.stringify({ref:BR,inputs:{force:'false'}})});toast('Autopilot check started');setTimeout(loadRuns,8000)}
+  catch(e){toast('Error: '+e.message)}};
+
+// ---- settings
+let SERIES=null,SHA='';
+async function loadSettings(){try{const f=await gh('/contents/state/series.json?ref='+BR);SHA=f.sha;
+  SERIES=JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g,'')))));$('mode3d').value=SERIES.gerald3d||'off';$('eps').value=String(SERIES.episodes_on!==false)}catch(e){}}
+$('btnSave').onclick=async()=>{if(!token())return toast('Add your GitHub token in Settings first');
+  try{await loadSettings();SERIES.gerald3d=$('mode3d').value;SERIES.episodes_on=$('eps').value=='true';
+    const body=unescape(encodeURIComponent(JSON.stringify(SERIES,null,2)+'\n'));
+    await gh('/contents/state/series.json',{method:'PUT',body:JSON.stringify({message:'Owner changed settings from Gerald Studio app',content:btoa(body),sha:SHA,branch:BR})});
+    toast('Saved. The team uses it from the next Short.')}catch(e){toast('Error: '+e.message)}};
+$('btnClaude').onclick=()=>{location.href=CLAUDE};
+function tokState(){$('tokState').textContent=token()?'✅ Token saved on this phone.':'No token saved yet.'}
+$('btnTok').onclick=async()=>{const v=$('tok').value.trim();if(!v)return;store.set('gh_token',v);$('tok').value='';
+  try{await gh('');toast('Connected to GitHub ✅');loadHome();loadSettings()}catch(e){toast('Token did not work: '+e.message)}tokState()};
+$('btnTokDel').onclick=()=>{store.set('gh_token','');tokState();toast('Token removed')};
+
+tokState();loadHome();loadSettings();
+const t0=store.get('tab');if(t0){const b=document.querySelector('nav button[data-t="'+t0+'"]');if(b)b.click()}
+</script>
+</body></html>
