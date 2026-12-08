@@ -1,6 +1,9 @@
 name: video-stats
 # Live views/likes/comments for the latest Shorts: printed, and saved to state/live_stats.json for the Gerald Studio app.
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 */6 * * *'   # every 6 hours, free
 permissions:
   contents: write
 jobs:
@@ -27,6 +30,15 @@ jobs:
               age = (now - dt.datetime.fromisoformat(pub.replace("Z", "+00:00"))).total_seconds() / 3600 if pub else 0
               live[r["video_id"]] = {"views": int(s.get("viewCount", 0) or 0), "likes": int(s.get("likeCount", 0) or 0), "comments": int(s.get("commentCount", 0) or 0), "published": pub}
               print(f"STAT|{r['video_id']}|{pub}|{age:.1f}h|{s.get('viewCount','?')}|{s.get('likeCount','?')}|{s.get('commentCount','?')}|{r.get('look','')}|{r['title']}")
+          try:   # free retention data (stayed-to-watch %, average % watched, watch curve); needs the analytics permission
+              an = yt_api.analytics(list(live))
+              for k, a in an.items():
+                  if k in live: live[k]["retention"] = a
+              for r in rows:
+                  a = an.get(r["video_id"])
+                  if a: print(f"KEEP|{r['video_id']}|stayed {a.get('stayed_pct')}%|watched {a.get('averageViewPercentage')}%|{a.get('averageViewDuration')}s|curve {a.get('curve')}|{r['title']}")
+          except Exception as e:
+              print("retention data not available yet:", str(e)[:150])
           json.dump({"updated": now.isoformat(timespec="seconds"), "videos": live}, open("state/live_stats.json", "w"), indent=1)
           PY
           git config user.name 'ai-youtube-team[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

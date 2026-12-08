@@ -4,6 +4,7 @@ You are the manager of an automated YouTube Shorts team. The owner is not involv
 
 ## Inputs
 - `{{WORK}}/stats.json` — the channel's current totals, and per-video views/likes/comments for every video the team made.
+  When a video has `retention`: `stayed_pct` = share of viewers who did NOT swipe away (the number YouTube uses to decide whether to push a Short), `averageViewPercentage` = how much of it they watched (over 100 means replays), `curve` = share still watching at 5/25/50/75/100% of the Short. Compare the best and worst Shorts on these and write 1-2 concrete Learnings (e.g. "hooks that name an animal in the first 3 words kept 70%; scene-label openings kept 45%", "viewers drop at 50%: cut the middle beat").
 - `{{REPO}}/state/videos.csv` — every run: date, topic, QA score, upload status, link, failure reason.
 - `{{REPO}}/channel.md` — the channel brief and the current learnings.
 

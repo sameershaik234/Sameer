@@ -48,3 +48,35 @@ def video_stats(ids):
         for v in get("videos", part="snippet,statistics,contentDetails", id=",".join(ids[i:i + 50])).get("items", []):
             out[v["id"]] = v
     return out
+
+
+def analytics(ids, start="2026-11-01"):
+    """Free YouTube Analytics per video: stayed-to-watch share (engagedViews/views), average % watched, and the
+    watch curve at 5/25/50/75/100% of the Short. Needs the yt-analytics.readonly scope on YT_REFRESH_TOKEN;
+    raises urllib.error.HTTPError 403 without it (callers treat that as "not set up yet")."""
+    import datetime as _dt
+    ids = [i for i in ids if i]
+    end = _dt.date.today().isoformat()
+    base = "https://youtubeanalytics.googleapis.com/v2/reports?"
+    def rep(**p):
+        url = base + urllib.parse.urlencode({"ids": "channel==MINE", "startDate": start, "endDate": end, **p})
+        req = urllib.request.Request(url, headers={"Authorization": "Bearer " + access_token()})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            d = json.loads(r.read().decode())
+        cols = [c["name"] for c in d.get("columnHeaders", [])]
+        return [dict(zip(cols, row)) for row in d.get("rows", []) or []]
+    out = {}
+    for i in range(0, len(ids), 50):
+        for r in rep(dimensions="video", metrics="views,engagedViews,averageViewDuration,averageViewPercentage,subscribersGained,shares",
+                     filters="video==" + ",".join(ids[i:i + 50]), maxResults=50, sort="-views"):
+            v = r.pop("video")
+            r["stayed_pct"] = round(100 * r["engagedViews"] / r["views"], 1) if r.get("views") else None
+            out[v] = r
+    for v in list(out)[:30]:
+        try:
+            curve = rep(dimensions="elapsedVideoTimeRatio", metrics="audienceWatchRatio", filters="video==" + v)
+            pts = {round(c["elapsedVideoTimeRatio"], 2): c["audienceWatchRatio"] for c in curve}
+            out[v]["curve"] = {f"{int(k*100)}%": round(pts[k], 2) for k in (0.05, 0.25, 0.5, 0.75, 1.0) if k in pts}
+        except Exception:
+            pass
+    return out

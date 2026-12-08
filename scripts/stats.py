@@ -32,6 +32,14 @@ if yt_api.have_creds():
                          for r in rows[-60:] if r.get("video_id")]
     except Exception as e:
         out["errors"].append("youtube: %s (owner may need to refresh YT_REFRESH_TOKEN)" % e)
+    try:   # free retention data: needs the read-only analytics permission on the token
+        an = yt_api.analytics([r.get("video_id") for r in rows[-60:]])
+        for v in out.get("videos", []):
+            vid = (v.get("url") or "").rsplit("/", 1)[-1]
+            if vid in an:
+                v["retention"] = an[vid]
+    except Exception as e:
+        out["errors"].append("retention data not available yet (%s): the YouTube token needs the yt-analytics.readonly permission" % str(e)[:80])
 else:
     out["errors"].append("YouTube secrets missing")
 json.dump(out, open(sys.argv[1], "w", encoding="utf-8"), indent=1, ensure_ascii=False)
