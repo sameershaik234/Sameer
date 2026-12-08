@@ -11,7 +11,7 @@ import http.server, json, sys, urllib.parse, urllib.request, webbrowser
 cid, secret = sys.argv[1], sys.argv[2]
 PORT = 8765
 redirect = "http://127.0.0.1:%d/" % PORT
-scopes = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly"
+scopes = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly"
 url = "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode({
     "client_id": cid, "redirect_uri": redirect, "response_type": "code", "scope": scopes,
     "access_type": "offline", "prompt": "consent"})
