@@ -1,104 +1,354 @@
 {
- "updated": "2026-12-08T15:30:54+00:00",
+ "updated": "2026-12-09T03:56:45+00:00",
  "videos": {
   "d97f1cP4C9E": {
    "views": 174,
    "likes": 4,
    "comments": 0,
-   "published": "2026-12-02T17:30:37Z"
+   "published": "2026-12-02T17:30:37Z",
+   "retention": {
+    "views": 173,
+    "engagedViews": 85,
+    "averageViewDuration": 20,
+    "averageViewPercentage": 61.03000000000001,
+    "subscribersGained": 0,
+    "shares": 2,
+    "stayed_pct": 49.1,
+    "curve": {
+     "5%": 1.24,
+     "25%": 0.75,
+     "50%": 0.54,
+     "75%": 0.41,
+     "100%": 0.33
+    }
+   }
   },
   "UX1O77jP1sU": {
-   "views": 568,
+   "views": 569,
    "likes": 4,
    "comments": 0,
-   "published": "2026-12-02T18:06:05Z"
+   "published": "2026-12-02T18:06:05Z",
+   "retention": {
+    "views": 567,
+    "engagedViews": 225,
+    "averageViewDuration": 13,
+    "averageViewPercentage": 38.32,
+    "subscribersGained": 0,
+    "shares": 0,
+    "stayed_pct": 39.7,
+    "curve": {
+     "5%": 1.03,
+     "25%": 0.55,
+     "50%": 0.25,
+     "75%": 0.16,
+     "100%": 0.11
+    }
+   }
   },
   "7cw6ORTSrjE": {
-   "views": 166,
+   "views": 167,
    "likes": 1,
    "comments": 0,
-   "published": "2026-12-03T07:18:34Z"
+   "published": "2026-12-03T07:18:34Z",
+   "retention": {
+    "views": 165,
+    "engagedViews": 44,
+    "averageViewDuration": 15,
+    "averageViewPercentage": 39.89,
+    "subscribersGained": 0,
+    "shares": 0,
+    "stayed_pct": 26.7,
+    "curve": {
+     "5%": 1.16,
+     "25%": 0.57,
+     "50%": 0.3,
+     "75%": 0.25,
+     "100%": 0.25
+    }
+   }
   },
   "fhn7uZ4uBPI": {
    "views": 1255,
    "likes": 12,
    "comments": 0,
-   "published": "2026-12-03T11:14:59Z"
+   "published": "2026-12-03T11:14:59Z",
+   "retention": {
+    "views": 1255,
+    "engagedViews": 615,
+    "averageViewDuration": 18,
+    "averageViewPercentage": 54.459999999999994,
+    "subscribersGained": 4,
+    "shares": 0,
+    "stayed_pct": 49.0,
+    "curve": {
+     "5%": 1.19,
+     "25%": 0.68,
+     "50%": 0.45,
+     "75%": 0.31,
+     "100%": 0.25
+    }
+   }
   },
   "j9ymRyyY1G4": {
    "views": 126,
    "likes": 2,
    "comments": 0,
-   "published": "2026-12-03T17:14:05Z"
+   "published": "2026-12-03T17:14:05Z",
+   "retention": {
+    "views": 126,
+    "engagedViews": 20,
+    "averageViewDuration": 16,
+    "averageViewPercentage": 50.31,
+    "subscribersGained": 0,
+    "shares": 0,
+    "stayed_pct": 15.9,
+    "curve": {
+     "5%": 1.2,
+     "25%": 0.7,
+     "50%": 0.35,
+     "75%": 0.25,
+     "100%": 0.25
+    }
+   }
   },
   "MlvdQhn99WM": {
    "views": 635,
    "likes": 4,
    "comments": 0,
-   "published": "2026-12-04T04:12:51Z"
+   "published": "2026-12-04T04:12:51Z",
+   "retention": {
+    "views": 640,
+    "engagedViews": 92,
+    "averageViewDuration": 20,
+    "averageViewPercentage": 51.39,
+    "subscribersGained": 0,
+    "shares": 0,
+    "stayed_pct": 14.4,
+    "curve": {
+     "5%": 1.22,
+     "25%": 0.62,
+     "50%": 0.38,
+     "75%": 0.3,
+     "100%": 0.23
+    }
+   }
   },
   "T2AXj8g-9Gg": {
    "views": 201,
    "likes": 1,
    "comments": 0,
-   "published": "2026-12-04T15:08:43Z"
+   "published": "2026-12-04T15:08:43Z",
+   "retention": {
+    "views": 202,
+    "engagedViews": 60,
+    "averageViewDuration": 21,
+    "averageViewPercentage": 56.26,
+    "subscribersGained": 0,
+    "shares": 0,
+    "stayed_pct": 29.7,
+    "curve": {
+     "5%": 1.18,
+     "25%": 0.75,
+     "50%": 0.47,
+     "75%": 0.37,
+     "100%": 0.27
+    }
+   }
   },
   "HKumezpSmCY": {
    "views": 262,
    "likes": 1,
    "comments": 0,
-   "published": "2026-12-04T15:39:26Z"
+   "published": "2026-12-04T15:39:26Z",
+   "retention": {
+    "views": 261,
+    "engagedViews": 50,
+    "averageViewDuration": 24,
+    "averageViewPercentage": 77.83,
+    "subscribersGained": 0,
+    "shares": 0,
+    "stayed_pct": 19.2,
+    "curve": {
+     "5%": 1.44,
+     "25%": 0.94,
+     "50%": 0.64,
+     "75%": 0.58,
+     "100%": 0.46
+    }
+   }
   },
   "fvFS5WcRTEI": {
    "views": 6,
    "likes": 1,
    "comments": 0,
-   "published": "2026-12-04T17:18:50Z"
+   "published": "2026-12-04T17:18:50Z",
+   "retention": {
+    "views": 6,
+    "engagedViews": 2,
+    "averageViewDuration": 49,
+    "averageViewPercentage": 115.12,
+    "subscribersGained": 0,
+    "shares": 0,
+    "stayed_pct": 33.3,
+    "curve": {}
+   }
   },
   "fKTiYXgNwcE": {
    "views": 1122,
    "likes": 6,
    "comments": 0,
-   "published": "2026-12-05T06:19:56Z"
+   "published": "2026-12-05T06:19:56Z",
+   "retention": {
+    "views": 1120,
+    "engagedViews": 245,
+    "averageViewDuration": 15,
+    "averageViewPercentage": 52.2,
+    "subscribersGained": 0,
+    "shares": 0,
+    "stayed_pct": 21.9,
+    "curve": {
+     "5%": 1.18,
+     "25%": 0.68,
+     "50%": 0.39,
+     "75%": 0.29,
+     "100%": 0.24
+    }
+   }
   },
   "EVueFc8taZk": {
    "views": 996,
    "likes": 6,
    "comments": 0,
-   "published": "2026-12-05T10:39:15Z"
+   "published": "2026-12-05T10:39:15Z",
+   "retention": {
+    "views": 987,
+    "engagedViews": 396,
+    "averageViewDuration": 13,
+    "averageViewPercentage": 38.49,
+    "subscribersGained": 3,
+    "shares": 0,
+    "stayed_pct": 40.1,
+    "curve": {
+     "5%": 1.12,
+     "25%": 0.47,
+     "50%": 0.26,
+     "75%": 0.18,
+     "100%": 0.15
+    }
+   }
   },
   "NWNKEWdplvQ": {
    "views": 837,
    "likes": 5,
    "comments": 0,
-   "published": "2026-12-05T11:05:25Z"
+   "published": "2026-12-05T11:05:25Z",
+   "retention": {
+    "views": 834,
+    "engagedViews": 194,
+    "averageViewDuration": 12,
+    "averageViewPercentage": 39.86,
+    "subscribersGained": 1,
+    "shares": 0,
+    "stayed_pct": 23.3,
+    "curve": {
+     "5%": 1.1,
+     "25%": 0.56,
+     "50%": 0.27,
+     "75%": 0.15,
+     "100%": 0.11
+    }
+   }
   },
   "nXwCNUM2wk8": {
-   "views": 891,
+   "views": 892,
    "likes": 3,
    "comments": 0,
-   "published": "2026-12-06T03:47:31Z"
+   "published": "2026-12-06T03:47:31Z",
+   "retention": {
+    "views": 873,
+    "engagedViews": 202,
+    "averageViewDuration": 13,
+    "averageViewPercentage": 46.38,
+    "subscribersGained": 1,
+    "shares": 0,
+    "stayed_pct": 23.1,
+    "curve": {
+     "5%": 1.08,
+     "25%": 0.73,
+     "50%": 0.32,
+     "75%": 0.25,
+     "100%": 0.11
+    }
+   }
   },
   "o77Qv5qDKo4": {
    "views": 306,
    "likes": 0,
    "comments": 0,
-   "published": "2026-12-06T09:46:36Z"
+   "published": "2026-12-06T09:46:36Z",
+   "retention": {
+    "views": 303,
+    "engagedViews": 63,
+    "averageViewDuration": 13,
+    "averageViewPercentage": 45.96,
+    "subscribersGained": 0,
+    "shares": 0,
+    "stayed_pct": 20.8,
+    "curve": {
+     "5%": 1.11,
+     "25%": 0.59,
+     "50%": 0.3,
+     "75%": 0.27,
+     "100%": 0.16
+    }
+   }
   },
   "BcvRRx3KoNI": {
-   "views": 897,
-   "likes": 12,
+   "views": 925,
+   "likes": 11,
    "comments": 0,
-   "published": "2026-12-06T17:03:09Z"
+   "published": "2026-12-06T17:03:09Z",
+   "retention": {
+    "views": 865,
+    "engagedViews": 396,
+    "averageViewDuration": 14,
+    "averageViewPercentage": 46.6,
+    "subscribersGained": 1,
+    "shares": 0,
+    "stayed_pct": 45.8,
+    "curve": {
+     "5%": 1.14,
+     "25%": 0.66,
+     "50%": 0.34,
+     "75%": 0.23,
+     "100%": 0.15
+    }
+   }
   },
   "2UTwb5jpPFw": {
-   "views": 894,
+   "views": 892,
    "likes": 2,
    "comments": 0,
-   "published": "2026-12-07T04:54:12Z"
+   "published": "2026-12-07T04:54:12Z",
+   "retention": {
+    "views": 280,
+    "engagedViews": 65,
+    "averageViewDuration": 14,
+    "averageViewPercentage": 50.9,
+    "subscribersGained": 0,
+    "shares": 0,
+    "stayed_pct": 23.2,
+    "curve": {
+     "5%": 1.15,
+     "25%": 0.82,
+     "50%": 0.34,
+     "75%": 0.26,
+     "100%": 0.15
+    }
+   }
   },
   "XP51qlxyupA": {
-   "views": 336,
+   "views": 343,
    "likes": 1,
    "comments": 0,
    "published": "2026-12-07T11:01:49Z"
@@ -110,19 +360,19 @@
    "published": "2026-12-07T17:33:53Z"
   },
   "8z0pTK7azq4": {
-   "views": 489,
+   "views": 470,
    "likes": 2,
    "comments": 0,
    "published": "2026-12-08T03:41:35Z"
   },
   "4IoP3cfBkcU": {
-   "views": 44,
+   "views": 56,
    "likes": 0,
    "comments": 0,
    "published": "2026-12-08T09:25:26Z"
   },
   "gbKIddpMWYs": {
-   "views": 2,
+   "views": 67,
    "likes": 0,
    "comments": 0,
    "published": "2026-12-08T14:58:17Z"
