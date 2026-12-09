@@ -140,10 +140,12 @@ jobs:
           PY
           cd $PROJ && bash .claude/skills/yt-video/scripts/setup.sh && python3 .claude/skills/yt-video/scripts/short.py doctor
 
-      - name: Agent 1 - Research trending stories
+      - name: Agent 1 - Trend researcher (4 ideas) and trend analyst (picks the most trending)
         run: |
           python3 scripts/fetch_trends.py $WORK/trends.json
           cd $WORK && AGENT_TIMEOUT=600 bash $GITHUB_WORKSPACE/scripts/agent.sh $GITHUB_WORKSPACE/agents/1-research.md
+          # role 2: measure each idea on YouTube Shorts right now and keep only the most trending one
+          (cd $GITHUB_WORKSPACE && python3 scripts/trend_check.py $WORK) || { echo "trend check failed"; test -f $WORK/topic.json || python3 -c "import json;c=json.load(open('$WORK/candidates.json'));c=c[0] if isinstance(c,list) else c;json.dump(c,open('$WORK/topic.json','w'))"; }
           if [ -n "${{ inputs.language }}" ]; then python3 -c "import json;p='$WORK/topic.json';t=json.load(open(p));t['language']='${{ inputs.language }}';json.dump(t,open(p,'w'),ensure_ascii=False)"; fi
           python3 -c "import json;t=json.load(open('$WORK/topic.json'));assert t['topic'];print('TOPIC:',t['topic'],'|',t.get('angle'))"
 

@@ -59,6 +59,19 @@ if yt_api.have_creds():
             result["niche_search"] = [small(v) for v in yt_api.video_stats(ids).values()]
         except Exception as e:
             result["errors"].append("niche_search: %s" % e)
+    # what is winning in Shorts right now: the most-viewed new Shorts (last 3 days) for the channel's kind of content
+    try:
+        from datetime import datetime, timedelta, timezone
+        since = (datetime.now(timezone.utc) - timedelta(days=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        top = {}
+        for q in ("funny animation shorts", "amazing facts shorts"):
+            s = yt_api.get("search", part="snippet", q=q, type="video", videoDuration="short", order="viewCount",
+                           publishedAfter=since, regionCode=region, relevanceLanguage=lang, maxResults=15)
+            for i in s.get("items", []):
+                top[i["id"]["videoId"]] = q
+        result["top_shorts"] = sorted([small(v) for v in yt_api.video_stats(list(top)).values()], key=lambda v: -v["views"])
+    except Exception as e:
+        result["errors"].append("top_shorts: %s" % e)
 else:
     result["errors"].append("YouTube secrets missing: channel and trending data unavailable")
 

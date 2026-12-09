@@ -1,0 +1,18 @@
+name: trend-test
+# Checks the Trend Analyst on the runner with 4 sample ideas (no video is made).
+on: workflow_dispatch
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p /tmp/w && python3 scripts/fetch_trends.py /tmp/w/trends.json
+          python3 -c "import json;d=json.load(open('/tmp/w/trends.json'));[print('TOP',v['views'],v['title']) for v in d.get('top_shorts',[])[:8]];print(d['errors'])"
+          echo '[{"topic":"Gerald vs a blue whale","youtube_query":"blue whale size"},{"topic":"Gerald on Mars","youtube_query":"mars rover"},{"topic":"Gerald at a cricket auction","youtube_query":"cricket auction"},{"topic":"Gerald and the octopus","youtube_query":"octopus facts"}]' > /tmp/w/candidates.json
+          python3 scripts/trend_check.py /tmp/w
