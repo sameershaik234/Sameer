@@ -215,15 +215,26 @@ jobs:
             python3 - <<'PY'
           import json, os; w = os.environ['WORK']; p = w + '/visuals.md'
           fix = json.load(open(w + '/layout.json'))['fix']
-          open(p, 'w').write(open(p).read().replace('QA_FEEDBACK', 'The project videos/daily already exists. Do not re-init and do not change script.json or the audio. ' + fix))
+          t = open(p).read(); open(p, 'w').write(t.replace('QA_FEEDBACK', 'The project videos/daily already exists. Do not re-init and do not change script.json or the audio. ' + fix))
           PY
             AGENT_TIMEOUT=1200 bash $GITHUB_WORKSPACE/scripts/agent.sh $WORK/visuals.md || true
             cp $GITHUB_WORKSPACE/branding/gerald-kit.js $GITHUB_WORKSPACE/branding/gerald3d-kit.js $GITHUB_WORKSPACE/branding/three.min.js videos/daily/ 2>/dev/null || true
             python3 .claude/skills/yt-video/scripts/short.py check videos/daily || true
             NODE_PATH=$HOME/.cache/yt-video/node_modules node $GITHUB_WORKSPACE/scripts/layout_check.cjs videos/daily $WORK/layout.json
           fi
-          timeout 3000 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final $([ "$LOOK" = "3d" ] && echo "--sub 1") \
-            || python3 $GITHUB_WORKSPACE/scripts/verify_ok.py videos/daily/out/verify_final.json
+          build() { timeout 3000 python3 .claude/skills/yt-video/scripts/short.py build videos/daily --final $([ "$LOOK" = "3d" ] && echo "--sub 1") 2>&1 | tee $WORK/build.log; return ${PIPESTATUS[0]}; }
+          if ! build && ! python3 $GITHUB_WORKSPACE/scripts/verify_ok.py videos/daily/out/verify_final.json; then
+            # one repair pass with the exact check failures (e.g. determinism, text cut off at the edge), then build again
+            FAILS=$(grep -E "FAIL|Error" $WORK/build.log | sort -u | head -12)
+            sed -e "s/STYLE_NAME/$STYLE/g" -e "/RIG_3D/{r $RIG" -e "d}" $GITHUB_WORKSPACE/agents/3-visuals.md > $WORK/visuals.md
+            FAILS="$FAILS" python3 - <<'PY'
+          import os; p = os.environ['WORK'] + '/visuals.md'; t = open(p).read()
+          open(p, 'w').write(t.replace('QA_FEEDBACK', 'The project videos/daily already exists. Do not re-init and do not change script.json or the audio. The final build check FAILED with these errors; fix every one in index.html, then run short.py check until it passes:\n' + os.environ['FAILS'] + '\nDeterminism fails mean something uses Math.random, Date, a timer, a CSS animation/transition or state from the previous frame: make every frame a pure function of seek(t). Text cut off: keep every label inside x 60-1020 and wrap long words.'))
+          PY
+            AGENT_TIMEOUT=1200 bash $GITHUB_WORKSPACE/scripts/agent.sh $WORK/visuals.md || true
+            cp $GITHUB_WORKSPACE/branding/gerald-kit.js $GITHUB_WORKSPACE/branding/gerald3d-kit.js $GITHUB_WORKSPACE/branding/three.min.js videos/daily/ 2>/dev/null || true
+            build || python3 $GITHUB_WORKSPACE/scripts/verify_ok.py videos/daily/out/verify_final.json
+          fi
 
       - name: Agent 4 - Sound effects and music bed (original, synthesised) under the voice
         run: |
