@@ -24,8 +24,12 @@ def access_token():
     }).encode()
     req = urllib.request.Request("https://oauth2.googleapis.com/token", data=data,
                                  headers={"Content-Type": "application/x-www-form-urlencoded"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        _token = json.loads(r.read().decode())["access_token"]
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            _token = json.loads(r.read().decode())["access_token"]
+    except urllib.error.HTTPError as e:   # show Google's reason (e.g. invalid_grant, unauthorized_client); it holds no secret
+        print("YouTube token refresh failed:", e.read().decode()[:300])
+        raise
     return _token
 
 
