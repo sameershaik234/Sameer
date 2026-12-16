@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Zenshift</string>
+    <string name="a11y_label">Zenshift app guard</string>
+    <string name="a11y_desc">Zenshift uses this to notice when you open an app that is paused by the current mode, and to switch modes when you join a chosen Wi-Fi network. It does not read screen content, and nothing leaves your phone.</string>
+</resources>
