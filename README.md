@@ -14,7 +14,8 @@ An original focus-modes app for Android: one phone setup per part of your day.
 1. Open this folder in Android Studio (Ladybug or newer) and let Gradle sync. If it asks, let it create the Gradle wrapper.
 2. Connect your phone with USB debugging turned on, then press **Run**.
 3. In the app, tap each **Allow** button in "Finish setup":
-   - Accessibility → *Zenshift app guard* (needed for app blocking and Wi-Fi triggers)
+   - Usage access and Display over other apps (needed for app blocking)
+   - Notifications (keeps the background guard running)
    - Do Not Disturb access
    - Location, then **Allow all the time** (Android only shares the Wi-Fi name this way)
    - Alarms & reminders (Android 12+), so schedules start on the minute
@@ -24,7 +25,7 @@ An original focus-modes app for Android: one phone setup per part of your day.
 |---|---|
 | `Model.kt` | `Mode` data, the on-device `Store`, and the built-in presets |
 | `Engine.kt` | `ModeEngine` (DND, wallpaper, strict lock) and `Schedule` (time windows, alarms, `TriggerReceiver`) |
-| `GuardService.kt` | Accessibility service that pauses blocked apps and watches Wi-Fi |
+| `GuardService.kt` | Background service that covers paused apps (via usage data) and watches Wi-Fi |
 | `BlockedActivity.kt` | The "Not right now" screen |
 | `MainActivity.kt` | Compose UI: home, setup checklist, mode editor |
 
@@ -34,5 +35,5 @@ An original focus-modes app for Android: one phone setup per part of your day.
 - Double-tap-to-sleep and other gestures
 
 ## Notes
-- If you plan to publish on Google Play, Play has strict rules for apps that use the Accessibility API. You'd need to fill in the Accessibility declaration and show a clear in-app explanation before sending users to the setting.
+- Lite build: no Accessibility access, so Play Protect allows sideloading it.
 - If you get stuck in a strict mode, the lock ends at the time shown on the home screen.

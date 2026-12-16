@@ -4,14 +4,15 @@ package com.example.zenshift
 
 import android.Manifest
 import android.app.AlarmManager
+import android.app.AppOpsManager
 import android.app.NotificationManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Process
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -49,6 +50,7 @@ class MainActivity : ComponentActivity() {
         resumeTick.intValue++
         Schedule.rescheduleAll(this)
         Schedule.evaluateNow(this)
+        GuardService.start(this)
     }
 }
 
@@ -177,20 +179,33 @@ fun PermissionsCard(tick: Int) {
     val ctx = LocalContext.current
     val locLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
-    val a11y = remember(tick) { isGuardOn(ctx) }
+    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val usage = remember(tick) { hasUsageAccess(ctx) }
+    val overlay = remember(tick) { Settings.canDrawOverlays(ctx) }
+    val notif = remember(tick) { Build.VERSION.SDK_INT < 33 || granted(ctx, Manifest.permission.POST_NOTIFICATIONS) }
     val dnd = remember(tick) { ctx.getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted }
     val fineLoc = remember(tick) { granted(ctx, Manifest.permission.ACCESS_FINE_LOCATION) }
     val bgLoc = remember(tick) { Build.VERSION.SDK_INT < 29 || granted(ctx, Manifest.permission.ACCESS_BACKGROUND_LOCATION) }
     val exact = remember(tick) {
         Build.VERSION.SDK_INT < 31 || ctx.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
     }
-    if (a11y && dnd && fineLoc && bgLoc && exact) return
+    if (usage && overlay && notif && dnd && fineLoc && bgLoc && exact) return
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Finish setup", style = MaterialTheme.typography.titleMedium)
-            PermRow("App blocking and Wi-Fi triggers", "Turn on Zenshift app guard", a11y) {
-                ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            PermRow("See which app is open", "Usage access → Zenshift", usage) {
+                ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            }
+            PermRow("Cover paused apps", "Display over other apps", overlay) {
+                ctx.startActivity(
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}"))
+                )
+            }
+            if (Build.VERSION.SDK_INT >= 33) {
+                PermRow("Keep running", "Allow notifications", notif) {
+                    notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
             }
             PermRow("Do Not Disturb", "Allow Zenshift to change it", dnd) {
                 ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
@@ -463,10 +478,13 @@ fun persist(ctx: Context, uri: Uri) {
     runCatching { ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
 }
 
-fun isGuardOn(ctx: Context): Boolean {
-    val s = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
-    val me = ComponentName(ctx, GuardService::class.java)
-    return s.split(':').any { ComponentName.unflattenFromString(it) == me }
+@Suppress("DEPRECATION")
+fun hasUsageAccess(ctx: Context): Boolean {
+    val ops = ctx.getSystemService(AppOpsManager::class.java)
+    val mode = if (Build.VERSION.SDK_INT >= 29)
+        ops.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName)
+    else ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName)
+    return mode == AppOpsManager.MODE_ALLOWED
 }
 
 @Suppress("DEPRECATION")

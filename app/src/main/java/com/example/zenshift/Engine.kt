@@ -169,6 +169,7 @@ object Schedule {
 class TriggerReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         Store.init(ctx)
+        GuardService.start(ctx)
         val id = intent.getStringExtra("id")
         val mode = id?.let { Store.modeById(it) }
         when (intent.action) {
